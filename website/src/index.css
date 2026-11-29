@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #141b34;
+  --color-navy-2: #1b2545;
+  --color-panel: #232f55;
+  --color-gold: #ef7a62;
+  --color-gold-light: #f6b39f;
+  --color-cream: #f3ece4;
+  --color-muted: #a9b1cc;
+
+  --color-background: #141b34;
+  --color-foreground: #f3ece4;
+  --color-primary: #ef7a62;
+  --color-primary-foreground: #141b34;
+  --color-accent: #232f55;
+  --color-accent-foreground: #f3ece4;
+  --color-ring: #ef7a62;
+  --color-input: #232f55;
+  --color-secondary: #232f55;
+  --color-secondary-foreground: #f3ece4;
+  --color-destructive: #ef4444;
+
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes shimmer-slide { to { transform: translate(calc(100cqw - 100%), 0); } }
+  @keyframes spin-around {
+    0% { transform: translateZ(0) rotate(0); }
+    15%, 35% { transform: translateZ(0) rotate(90deg); }
+    65%, 85% { transform: translateZ(0) rotate(270deg); }
+    100% { transform: translateZ(0) rotate(360deg); }
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap))); } }
+  @keyframes marquee-vertical { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--gap))); } }
+  @keyframes spotlight { 0% { opacity: 0; transform: translate(-72%, -62%) scale(0.5); } 100% { opacity: 1; transform: translate(-50%, -40%) scale(1); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; color-scheme: dark; }
+body {
+  margin: 0; background: #141b34; color: #f3ece4;
+  font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+::selection { background: #ef7a62; color: #141b34; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Ambient colour field behind the whole page: deep navy with a warm coral bloom */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vw 50vh at 85% 8%, rgba(239,122,98,.22), transparent 70%),
+    radial-gradient(55vw 55vh at 5% 70%, rgba(86,110,200,.22), transparent 70%),
+    radial-gradient(50vw 40vh at 60% 100%, rgba(239,122,98,.10), transparent 70%),
+    #141b34;
+}
+
+/* Fluted-glass ribbing */
+.fluted {
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, rgba(20,27,52,.10) 2px 7px);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+/* Frosted glass card */
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px rgba(8,12,30,.35), inset 0 1px 0 rgba(255,255,255,.12);
+}

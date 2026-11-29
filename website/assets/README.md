@@ -1,5 +1,7 @@
 # Website assets
 
+Note: the site is now a Vite + React app. Put build-time media in `website/public/` (the hero video lives in `public/media/`).
+
 Place project-owned media in these folders:
 
 - `images/` — lunar environment and supporting visuals.
