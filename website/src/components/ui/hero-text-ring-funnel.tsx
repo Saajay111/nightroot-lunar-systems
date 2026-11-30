@@ -4,26 +4,37 @@ import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * Full-bleed background of true concentric circles of readable, rotating text, evenly spaced,
- * leaving a clear circular hole in the middle for the content. Neighbouring rings counter-rotate.
+ * A few large concentric rings of bold, readable text, spinning continuously. The outermost ring
+ * is the biggest and brightest; each ring inside it is smaller and fainter, so the stack reads as
+ * a funnel looking down into the middle, where the content sits. Radii are fixed (nothing drifts
+ * inward); the rings only rotate, alternating direction.
  * Stand-in for 21st.dev "hero-text-ring-funnel" by nikolas-sapa (install blocked by the free
  * daily limit); same file path so it can be swapped for the original later.
  */
 export function HeroTextRingFunnel({
   className,
-  phrase = "EARTH DAYS OF NIGHT  ·  A LONG PERIOD IN DARKNESS  ·  NIGHTROOT  ·  ",
-  gap = 46,
-  fontSize = 12,
-  speed = 0.05,
-  /** Radius of the empty centre, as a fraction of min(width, height) / 2 … */
-  hole = 0.78,
+  phrase = "EARTH DAYS OF NIGHT  |  A LONG PERIOD IN DARKNESS  |  NIGHTROOT  |  ",
+  rings = 4,
+  taper = 0.8,
+  letterScale = 0.14,
+  speed = 0.1,
+  baseColor = "198,206,232",
+  accentColor = "239,122,98",
+  intensity = 0.5,
 }: {
   className?: string
   phrase?: string
-  gap?: number
-  fontSize?: number
+  rings?: number
+  /** radius ratio between neighbouring rings (smaller = steeper funnel) */
+  taper?: number
+  /** target letter height as a fraction of the ring radius */
+  letterScale?: number
+  /** rotation speed in radians/second for the innermost ring */
   speed?: number
-  hole?: number
+  baseColor?: string
+  accentColor?: string
+  /** peak opacity of the outermost ring */
+  intensity?: number
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -34,6 +45,18 @@ export function HeroTextRingFunnel({
     if (!ctx) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     let W = 0, H = 0, raf = 0, last = 0, visible = true, t = 0
+    const FONT = "700 {s}px 'Space Grotesk', ui-sans-serif, system-ui, sans-serif"
+    const chars = Array.from(phrase)
+    // glyph widths at 1px, measured once
+    let unit: number[] = []
+    let unitTotal = 1
+    const measure = () => {
+      ctx.font = FONT.replace("{s}", "100")
+      unit = chars.map((c) => ctx.measureText(c).width / 100)
+      unitTotal = unit.reduce((a, b) => a + b, 0)
+    }
+    // sparse dust drifting around the funnel
+    const dust = Array.from({ length: 46 }, () => ({ a: Math.random() * Math.PI * 2, r: 0.35 + Math.random() * 1.1, v: (Math.random() - 0.5) * 0.12, s: 0.6 + Math.random() * 1.4 }))
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -41,43 +64,58 @@ export function HeroTextRingFunnel({
       W = r.width; H = r.height
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      measure()
     }
 
     const draw = () => {
       ctx.clearRect(0, 0, W, H)
       const cx = W / 2, cy = H / 2
-      const rIn = Math.min(W, H) * 0.5 * hole            // clear circle for the content
-      const rOut = Math.hypot(W, H) / 2 + gap            // reach the corners
-      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`
+      // innermost ring just clears the content block in the middle
+      const rInner = Math.max(190, Math.min(400, Math.hypot(Math.min(W * 0.4, 280), H * 0.36)))
       ctx.textAlign = "center"; ctx.textBaseline = "middle"
-      const adv = fontSize * 0.62
-      let ring = 0
-      for (let r = rIn; r < rOut; r += gap, ring++) {
-        const n = Math.floor((2 * Math.PI * r) / adv)
-        const text = phrase.repeat(Math.ceil(n / phrase.length) + 1).slice(0, n)
-        const dir = ring % 2 === 0 ? 1 : -1
-        const spin = t * dir * (0.55 + (ring % 3) * 0.18)
-        const edge = Math.min(1, (rOut - r) / (gap * 5))   // fade towards the rim
-        const near = Math.min(1, (r - rIn) / (gap * 0.9) + 0.35) // soften next to the content
-        const a = 0.34 * edge * near
-        ctx.fillStyle = ring % 4 === 0 ? `rgba(214,104,82,${(a * 1.05).toFixed(3)})` : `rgba(112,122,160,${a.toFixed(3)})`
-        for (let c = 0; c < n; c++) {
-          const ang = (c / n) * Math.PI * 2 + spin
-          ctx.save()
-          ctx.translate(cx + r * Math.cos(ang), cy + r * Math.sin(ang))
-          ctx.rotate(ang + Math.PI / 2)
-          ctx.fillText(text[c], 0, 0)
-          ctx.restore()
+
+      // dust
+      for (const d of dust) {
+        const ang = d.a + t * d.v
+        ctx.fillStyle = `rgba(${baseColor},0.22)`
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * d.r * rInner * 1.6, cy + Math.sin(ang) * d.r * rInner * 1.6, d.s, 0, Math.PI * 2); ctx.fill()
+      }
+
+      for (let k = 0; k < rings; k++) {            // k = 0 is the innermost / farthest ring
+        const r = rInner * Math.pow(1 / taper, k)
+        const circ = 2 * Math.PI * r
+        const targetFs = r * letterScale
+        const reps = Math.max(1, Math.round(circ / (unitTotal * targetFs)))
+        const fs = circ / (reps * unitTotal)       // whole number of phrases fits the circle exactly
+        const depth = rings > 1 ? k / (rings - 1) : 1
+        const a = intensity * (0.3 + 0.7 * depth)  // nearer (bigger) rings are brighter
+        const dir = k % 2 === 0 ? 1 : -1
+        const spin = t * dir * (0.55 + 0.45 * (1 - depth)) * speed * 2
+        ctx.font = FONT.replace("{s}", fs.toFixed(2))
+        ctx.fillStyle = k === rings - 2 ? `rgba(${accentColor},${(a * 1.1).toFixed(3)})` : `rgba(${baseColor},${a.toFixed(3)})`
+        let s = 0
+        for (let rep = 0; rep < reps; rep++) {
+          for (let i = 0; i < chars.length; i++) {
+            const w = unit[i] * fs
+            const ang = ((s + w / 2) / circ) * Math.PI * 2 + spin
+            s += w
+            if (chars[i] === " ") continue
+            ctx.save()
+            ctx.translate(cx + r * Math.cos(ang), cy + r * Math.sin(ang))
+            ctx.rotate(ang + Math.PI / 2)
+            ctx.fillText(chars[i], 0, 0)
+            ctx.restore()
+          }
         }
       }
     }
 
     const loop = (time: number) => {
       raf = requestAnimationFrame(loop)
-      if (!visible || time - last < 33) return
-      const dt = last ? (time - last) / 1000 : 0
+      if (!visible) { last = time; return }
+      const dt = last ? Math.min(0.05, (time - last) / 1000) : 0
       last = time
-      t += dt * speed * Math.PI * 2
+      t += dt
       draw()
     }
 
@@ -86,9 +124,10 @@ export function HeroTextRingFunnel({
     ro.observe(canvas)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(canvas)
+    document.fonts?.ready.then(() => { measure(); if (reduce) draw() })
     if (reduce) draw(); else raf = requestAnimationFrame(loop)
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect() }
-  }, [phrase, gap, fontSize, speed, hole])
+  }, [phrase, rings, taper, letterScale, speed, baseColor, accentColor, intensity])
 
   return <canvas ref={ref} aria-hidden="true" className={cn("pointer-events-none absolute inset-0 h-full w-full", className)} />
 }
