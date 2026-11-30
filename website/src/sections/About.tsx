@@ -1,6 +1,6 @@
-import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { ButtonWithIcon } from "@/components/ui/button-with-icon";
 import { Marquee } from "@/components/ui/marquee";
-import { SparklesCore } from "@/components/ui/sparkles";
+import { LightSpeed } from "@/components/ui/light-speed";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Section, Eyebrow } from "./shared";
 
@@ -31,18 +31,15 @@ export function About() {
       </div>
 
       <section id="contact" className="relative overflow-hidden px-6 py-32 text-center">
-        <SparklesCore id="cta-sparkles" background="transparent" minSize={0.4} maxSize={1.1} particleDensity={50} speed={0.8} particleColor="#f6b39f" className="pointer-events-none absolute inset-0 h-full w-full opacity-50" />
+        <LightSpeed className="opacity-90" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(20,27,52,0.9),rgba(20,27,52,0.55)_38%,transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 [background:linear-gradient(to_bottom,#141b34,transparent_22%,transparent_78%,#141b34)]" />
         <div className="relative">
           <Eyebrow className="mb-6 justify-center">Let's explore what's possible</Eyebrow>
           <h2 className="font-display text-4xl font-bold leading-[1.05] md:text-7xl">The future of lunar<br /><em className="font-medium not-italic text-gold">exploration starts here.</em></h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted">Follow the development of NightRoot as the concept moves through design, prototyping and evaluation.</p>
           <div className="mt-10 flex justify-center">
-            <ShimmerButton
-              shimmerColor="#f6b39f" background="rgba(239,122,98,0.14)" className="border-gold/40 px-8 py-4 text-base font-semibold"
-              onClick={() => window.open("https://github.com/Saajay111/nightroot-lunar-systems", "_blank", "noopener")}
-            >
-              <span className="text-gold-light">View project on GitHub ↗</span>
-            </ShimmerButton>
+            <ButtonWithIcon href="https://github.com/Saajay111/nightroot-lunar-systems" newTab>View project on GitHub</ButtonWithIcon>
           </div>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { LiquidGlassFilter } from "@/components/ui/liquid-glass-filter";
 import { FloatingNav } from "@/components/ui/floating-navbar";
 import { Hero } from "@/sections/Hero";
 import { Intro } from "@/sections/Intro";
@@ -17,6 +18,7 @@ const navItems = [
 export default function App() {
   return (
     <>
+      <LiquidGlassFilter />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[9999] focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-black">
         Skip to content
       </a>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties as _CSS, type ReactNode
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { SparklesCore } from "@/components/ui/sparkles";
 import { Marquee } from "@/components/ui/marquee";
+import { useActiveSection } from "@/lib/use-active-section";
 
 const base = import.meta.env.BASE_URL;
 const FRAMES = 82;
@@ -75,6 +76,7 @@ export function Hero() {
   const { w, h } = useViewport();
   const mobile = w < 768;
   const { frames, loaded } = useFrames();
+  const activeSection = useActiveSection(["challenge", "nightroot", "engineering", "applications"]);
   const ready = loaded >= FRAMES;
   const lastDrawn = useRef(-1);
 
@@ -137,10 +139,16 @@ export function Hero() {
             <a href="#home" className="font-display flex items-center gap-2 text-lg font-semibold" aria-label="CryoCore Lunar Systems home">
               <span className="text-gold" aria-hidden>✦</span> CryoCore
             </a>
-            <nav className="glass hidden items-center gap-1 rounded-full p-1 text-sm md:flex" aria-label="Main navigation">
-              {nav.map(([n, l]) => (
-                <a key={l} href={l} className="rounded-full px-4 py-1.5 text-cream/80 transition hover:bg-white/10 hover:text-cream">{n}</a>
-              ))}
+            <nav className="liquid-glass hidden items-center gap-1 rounded-full p-1 text-sm md:flex" aria-label="Main navigation">
+              {nav.map(([n, l]) => {
+                const on = activeSection === l.slice(1);
+                return (
+                  <a key={l} href={l} aria-current={on ? "true" : undefined} className={`relative rounded-full px-4 py-1.5 transition-colors duration-300 ${on ? "text-cream" : "text-cream/75 hover:text-cream"}`}>
+                    {on && <motion.span layoutId="hero-nav-active" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="absolute inset-0 rounded-full bg-white/12 ring-1 ring-inset ring-gold/40" />}
+                    <span className="relative">{n}</span>
+                  </a>
+                );
+              })}
             </nav>
             <a href="#about" className="glass rounded-full px-4 py-2 text-xs font-semibold text-cream">Our Team ↗</a>
           </header>
@@ -202,14 +210,14 @@ export function Hero() {
 
           {/* spec card + progress rail */}
           <Fade p={p} range={[0.9, 0.95, 1.2, 1.3]} className="z-30 right-6 top-24 hidden w-72 md:right-14 md:block">
-            <div className="glass rounded-2xl p-4">
-              <p className="font-display text-[10px] uppercase tracking-[0.25em] text-cream/70">NRT—01 · concept envelope</p>
+            <div className="[text-shadow:0_2px_16px_rgba(20,27,52,0.9)]">
+              <p className="font-display border-b border-white/25 pb-2 text-[10px] uppercase tracking-[0.25em] text-cream/80">NRT—01 · concept envelope</p>
               {[["Pod length", "280 mm"], ["Pod diameter", "80 mm"], ["Target depth", "300 mm"]].map(([k, v]) => (
-                <div key={k} className="mt-3 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-sm">
-                  <span className="text-cream/70">{k}</span><span className="font-display font-semibold">{v}</span>
+                <div key={k} className="flex items-baseline justify-between border-b border-white/15 py-2.5 text-sm">
+                  <span className="text-cream/70">{k}</span><span className="font-display font-semibold text-cream">{v}</span>
                 </div>
               ))}
-              <p className="mt-3 rounded-full bg-gold/90 px-3 py-1 text-center text-[10px] font-semibold text-navy">Preliminary · not verified</p>
+              <p className="font-display mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Preliminary · not verified</p>
             </div>
           </Fade>
 

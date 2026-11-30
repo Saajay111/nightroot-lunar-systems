@@ -82,6 +82,9 @@ export function BlurFade({
           ease: "easeOut",
           ...(shouldTransitionFilter ? { filter: { duration } } : {}),
         }}
+        onAnimationComplete={(def) => {
+          if (def === "visible" && ref.current) (ref.current as HTMLElement).style.filter = "none"
+        }}
         className={className}
         {...props}
       >

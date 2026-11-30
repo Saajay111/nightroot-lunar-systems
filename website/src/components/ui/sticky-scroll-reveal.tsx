@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 export const StickyScroll = ({
   content,
   contentClassName,
+  visual,
 }: {
+  /** Optional persistent visual (one instance, driven by the active step) instead of per-item content. */
+  visual?: (activeCard: number) => React.ReactNode;
   content: {
     title: string;
     description: string;
@@ -26,7 +29,11 @@ export const StickyScroll = ({
   const cardLength = content.length;
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const cardsBreakpoints = content.map((_, index) => index / cardLength);
+    // Spread the steps over the *scrollable* range so the last step is reachable
+    // (progress here never reaches 1 for a container scrolled with offset "end start").
+    const el = ref.current as HTMLElement | null;
+    const max = el && el.scrollHeight > 0 ? (el.scrollHeight - el.clientHeight) / el.scrollHeight : 1;
+    const cardsBreakpoints = content.map((_, index) => (index / Math.max(1, cardLength - 1)) * max);
     const closestBreakpointIndex = cardsBreakpoints.reduce(
       (acc, breakpoint, index) => {
         const distance = Math.abs(latest - breakpoint);
@@ -104,7 +111,7 @@ export const StickyScroll = ({
           contentClassName,
         )}
       >
-        {content[activeCard].content ?? null}
+        {visual ? visual(activeCard) : content[activeCard].content ?? null}
       </div>
     </motion.div>
   );

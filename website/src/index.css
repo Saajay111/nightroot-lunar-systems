@@ -80,3 +80,41 @@ body::before {
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 10px 40px rgba(8,12,30,.35), inset 0 1px 0 rgba(255,255,255,.12);
 }
+
+/*
+ * Liquid-glass card surface — same recipe as liquid-glass-button.tsx:
+ *  ::before = SVG-displaced backdrop (#container-glass, rendered by <LiquidGlassFilter />)
+ *  ::after  = bright inset rim shadows
+ * Browsers without SVG backdrop filters keep the plain blur from the first declaration.
+ * NOTE: don't put a filter/opacity/backdrop-filter on an ancestor of these cards — that
+ * isolates the backdrop and removes the effect.
+ */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+}
+.liquid-glass::before,
+.liquid-glass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; pointer-events: none;
+}
+.liquid-glass::before {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  backdrop-filter: url(#container-glass);
+}
+.liquid-glass::after {
+  box-shadow:
+    0 0 8px rgba(0,0,0,.03), 0 2px 6px rgba(0,0,0,.08),
+    inset 3px 3px .5px -3.5px rgba(255,255,255,.09),
+    inset -3px -3px .5px -3.5px rgba(255,255,255,.85),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.6),
+    inset -1px -1px 1px -.5px rgba(255,255,255,.6),
+    inset 0 0 6px 6px rgba(255,255,255,.12),
+    inset 0 0 2px 2px rgba(255,255,255,.06),
+    0 0 12px rgba(0,0,0,.15);
+}
+.liquid-glass-ribbed {
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, rgba(20,27,52,.08) 2px 7px), linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+}

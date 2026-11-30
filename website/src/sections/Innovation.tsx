@@ -1,85 +1,91 @@
-import { motion } from "motion/react";
-import { StickyScroll } from "@/components/ui/sticky-scroll-reveal";
-import { BorderBeam } from "@/components/ui/border-beam";
+import { useRef, type ReactNode } from "react";
+import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { VortexDrill, depthAt } from "@/components/ui/vortex-drill";
 import { BlurFade } from "@/components/ui/blur-fade";
-import { Section, SectionHeading } from "./shared";
+import { HorizontalTimeline, type TimelineItem } from "@/components/ui/horizontal-timeline";
+import { SectionHeading } from "./shared";
 
-/** Schematic cross-section for each deployment step. Pod y-position per step. */
-function StepVisual({ step }: { step: 0 | 1 | 2 | 3 }) {
-  const y = [52, 96, 150, 150][step];
+type Step = { n: string; title: string; body: string; side: "l" | "r"; range: [number, number] };
+const steps: Step[] = [
+  { n: "01 — Deploy", title: "Set down on the surface.", body: "The system is placed on the lunar surface.", side: "l", range: [0.0, 0.2] },
+  { n: "02 — Burrow", title: "Down through the regolith.", body: "The proposed dual counter-rotating auger assembly is intended to move the pod into the regolith.", side: "r", range: [0.26, 0.5] },
+  { n: "03 — Position", title: "Settle at depth.", body: "The current concept targets a subsurface depth of approximately 30 cm.", side: "l", range: [0.56, 0.76] },
+  { n: "04 — Protect", title: "Let the soil do the work.", body: "Surrounding regolith may provide passive thermal protection; performance requires testing.", side: "r", range: [0.82, 1.0] },
+];
+
+function StepText({ p, s }: { p: MotionValue<number>; s: Step }) {
+  const [a, b] = s.range;
+  const opacity = useTransform(p, [a - 0.05, a + 0.02, b - 0.02, b + 0.05], [0, 1, 1, 0]);
+  const y = useTransform(p, [a - 0.05, a + 0.02, b - 0.02, b + 0.05], [36, 0, 0, -36]);
+  const left = s.side === "l";
   return (
-    <svg viewBox="0 0 384 288" className="h-full w-full" role="img" aria-label={`Schematic of deployment step ${step + 1}`}>
-      <rect width="384" height="288" fill="#141b34" />
-      <rect y="84" width="384" height="204" fill="#1f2a4d" />
-      {Array.from({ length: 40 }).map((_, i) => (
-        <circle key={i} cx={(i * 97) % 384} cy={96 + ((i * 53) % 190)} r={1 + (i % 3)} fill="#3a4875" />
-      ))}
-      <line x1="0" y1="84" x2="384" y2="84" stroke="#ef7a62" strokeOpacity="0.6" />
-      {/* surface station */}
-      <rect x="250" y="62" width="26" height="22" rx="2" fill="#232f55" stroke="#ef7a62" strokeOpacity="0.5" />
-      <rect x="282" y="66" width="34" height="8" fill="#ef7a62" opacity="0.7" transform="skewX(-20)" />
-      {/* tether */}
-      <motion.line x1="263" x2="192" y1="84" initial={false} animate={{ y2: y }} stroke="#ef7a62" strokeOpacity="0.5" strokeDasharray="3 3" />
-      {step === 3 && [0, 1, 2].map((i) => (
-        <motion.circle key={i} cx="192" cy={y + 28} r="30" fill="none" stroke="#ef7a62"
-          initial={{ opacity: 0.6, scale: 0.6 }} animate={{ opacity: 0, scale: 2.2 }}
-          transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.8 }} style={{ transformOrigin: `192px ${y + 28}px` }} />
-      ))}
-      {/* pod */}
-      <motion.g initial={false} animate={{ y }} transition={{ type: "spring", stiffness: 60, damping: 14 }}>
-        <rect x="172" y="0" width="40" height="56" rx="8" fill="#efe9d8" />
-        <rect x="180" y="12" width="24" height="8" rx="3" fill="#141b34" opacity="0.6" />
-        <motion.g animate={step === 1 ? { rotate: [0, 6, -6, 0] } : {}} transition={{ repeat: Infinity, duration: 0.5 }} style={{ transformOrigin: "192px 56px" }}>
-          <path d="M184 56 l8 20 l8 -20 z" fill="#ef7a62" />
-        </motion.g>
-      </motion.g>
-      {step === 2 && (
-        <g fontFamily="Space Grotesk" fontSize="10" fill="#f6b39f">
-          <line x1="130" y1="84" x2="130" y2="178" stroke="#f6b39f" strokeOpacity="0.6" />
-          <text x="40" y="136">~30 cm target</text>
-        </g>
-      )}
-    </svg>
+    <div className={`pointer-events-none absolute inset-x-6 bottom-[9%] z-10 text-center md:inset-x-auto md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:max-w-sm ${left ? "md:left-[5vw] md:text-left" : "md:right-[5vw] md:text-right"}`}>
+      <motion.div style={{ opacity, y }} className="[text-shadow:0_2px_24px_rgba(20,27,52,0.95)]">
+        <p className="font-display mb-3 text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{s.n}</p>
+        <h3 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight text-cream md:text-5xl">{s.title}</h3>
+        <p className="mt-4 text-sm leading-relaxed text-cream/80 md:text-lg">{s.body}</p>
+      </motion.div>
+    </div>
   );
 }
 
-const steps = [
-  { title: "01 — Deploy", description: "The system is placed on the lunar surface.", content: <StepVisual step={0} /> },
-  { title: "02 — Burrow", description: "The proposed dual counter-rotating auger assembly is intended to move the pod into the regolith.", content: <StepVisual step={1} /> },
-  { title: "03 — Position", description: "The current concept targets a subsurface depth of approximately 30 cm.", content: <StepVisual step={2} /> },
-  { title: "04 — Protect", description: "Surrounding regolith may provide passive thermal protection; performance requires testing.", content: <StepVisual step={3} /> },
-];
-
-const parts = [
+const parts: [string, string, string][] = [
   ["A", "Subsurface pod", "Houses protected payload components"],
   ["B", "Surface station", "Concept for solar power and communications"],
   ["C", "Connection tether", "Links the surface and subsurface elements"],
 ];
 
-export function Innovation() {
+const partItems: TimelineItem[] = parts.map(([k, t, d]) => ({
+  key: k,
+  content: (
+    <>
+      <span className="font-display flex h-12 w-12 items-center justify-center rounded-full border border-gold/60 bg-navy text-2xl font-bold text-gold">{k}</span>
+      <strong className="font-display mt-5 block text-sm uppercase tracking-[0.2em]">{t}</strong>
+      <small className="mt-1 block text-base text-muted">{d}</small>
+    </>
+  ),
+}));
+
+export function Innovation(): ReactNode {
+  const track = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const p = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.4 });
+  const depthLabel = useTransform(p, (v) => `${Math.round(depthAt(v) * 30)}`);
+  const bar = useTransform(p, [0, 1], [0, 1]);
+
   return (
-    <Section id="nightroot">
-      <SectionHeading eyebrow="02 / The innovation" title="Meet" em="NightRoot." summary="A compact subsurface pod concept that combines a proposed burrowing assembly with a surface support station." />
-      <BlurFade inView>
-        <h3 className="font-display mb-3 max-w-2xl text-2xl font-semibold md:text-3xl">Move critical technology below the surface.</h3>
-        <p className="mb-10 max-w-2xl text-muted">
-          NightRoot is designed around a proposed dual counter-rotating auger arrangement intended to help position a compact pod within lunar regolith. The surrounding soil would then act as an additional passive thermal barrier.
-        </p>
-      </BlurFade>
-      <StickyScroll content={steps} />
-      <p className="mt-3 text-xs text-muted">Schematic illustration of the concept — not a depiction of test results.</p>
-      <div className="mt-14 grid gap-4 md:grid-cols-3">
-        {parts.map(([k, t, d], i) => (
-          <BlurFade key={k} inView delay={i * 0.1}>
-            <div className="relative h-full overflow-hidden rounded-2xl glass p-7">
-              <span className="font-display text-4xl font-bold text-gold">{k}</span>
-              <strong className="font-display mt-3 block text-sm uppercase tracking-[0.2em]">{t}</strong>
-              <small className="mt-1 block text-muted">{d}</small>
-              <BorderBeam size={120} duration={8 + i * 2} colorFrom="#ef7a62" colorTo="#f6b39f" />
-            </div>
-          </BlurFade>
-        ))}
+    <section id="nightroot" className="relative">
+      <div className="mx-auto w-full max-w-7xl px-6 pt-20 md:px-10 md:pt-24">
+        <SectionHeading eyebrow="02 / The innovation" title="Meet" em="NightRoot." summary="A compact subsurface pod concept that combines a proposed burrowing assembly with a surface support station." />
+        <BlurFade inView>
+          <h3 className="font-display mb-3 max-w-2xl text-2xl font-semibold md:text-3xl">Move critical technology below the surface.</h3>
+          <p className="max-w-2xl text-muted">
+            NightRoot is designed around a proposed dual counter-rotating auger arrangement intended to help position a compact pod within lunar regolith. The surrounding soil would then act as an additional passive thermal barrier.
+          </p>
+        </BlurFade>
       </div>
-    </Section>
+
+      {/* scroll-driven stage: the vortex is the centrepiece, copy sits left and right */}
+      <div ref={track} className="relative h-[500vh]">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_9%,black_91%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,black_9%,black_91%,transparent)]">
+            <VortexDrill progress={p} />
+          </div>
+          {steps.map((s) => <StepText key={s.n} p={p} s={s} />)}
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2">
+            <span className="font-display text-[10px] tracking-[0.28em] text-cream/60">
+              SCHEMATIC · DEPTH <motion.span className="text-gold">{depthLabel}</motion.span> / 30 CM TARGET
+            </span>
+            <div className="h-px w-40 bg-white/15"><motion.div style={{ scaleX: bar }} className="h-px origin-left bg-gold" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+        <p className="text-xs text-muted">Schematic illustration of the concept — not a depiction of test results.</p>
+      </div>
+      <HorizontalTimeline items={partItems} itemWidth="min(78vw, 27rem)" className="pb-12" />
+    </section>
   );
 }

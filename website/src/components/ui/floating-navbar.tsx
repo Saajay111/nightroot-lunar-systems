@@ -1,88 +1,63 @@
 "use client";
 import React, { useState } from "react";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useMotionValueEvent,
-} from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useActiveSection } from "@/lib/use-active-section";
 
+/**
+ * Floating glass status bar: appears once the hero has scrolled away, tracks the section
+ * you're in (sliding highlight + live status dot) and keeps a CTA at the end.
+ */
 export const FloatingNav = ({
   navItems,
   className,
 }: {
-  navItems: {
-    name: string;
-    link: string;
-    icon?: React.ReactNode;
-  }[];
+  navItems: { name: string; link: string; icon?: React.ReactNode }[];
   className?: string;
 }) => {
-  const { scrollYProgress } = useScroll();
+  const { scrollY } = useScroll();
   const [visible, setVisible] = useState(false);
+  const active = useActiveSection(navItems.map((n) => n.link.slice(1)).concat("about"));
 
-  useMotionValueEvent(scrollYProgress, "change", (current) => {
-    if (typeof current === "number") {
-      const direction = current - scrollYProgress.getPrevious()!;
-
-      if (scrollYProgress.get() < 0.05) {
-        setVisible(false);
-      } else {
-        if (direction < 0) {
-          setVisible(true);
-        } else {
-          setVisible(false);
-        }
-      }
-    }
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const hero = document.getElementById("home");
+    const end = hero ? hero.offsetHeight - window.innerHeight * 0.6 : 600;
+    setVisible(y > end);
   });
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        initial={{
-          opacity: 1,
-          y: -100,
-        }}
-        animate={{
-          y: visible ? 0 : -100,
-          opacity: visible ? 1 : 0,
-        }}
-        transition={{
-          duration: 0.2,
-        }}
-        className={cn(
-          "flex max-w-fit fixed top-10 inset-x-0 mx-auto z-[5000] px-2 items-center justify-center",
-          className
-        )}
-      >
-        <div className="flex items-center justify-center gap-2 rounded-full border border-white/10 bg-navy/80 px-2 py-1.5 shadow-lg shadow-black/30 backdrop-blur-md">
-          {/* Nav items container */}
-          <div className="flex items-center gap-1">
-            {navItems.map((navItem, idx: number) => (
-              <a
-                key={`link-${idx}`}
-                href={navItem.link}
-                className={cn(
-                  "relative flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/10 hover:text-cream"
-                )}
-              >
-                <span className="block sm:hidden">{navItem.icon}</span>
-                <span className="hidden sm:block">{navItem.name}</span>
-              </a>
-            ))}
-          </div>
-
-          {/* Divider */}
-          <div className="h-5 w-px bg-neutral-200 dark:bg-white/10" />
-
-          {/* CTA Button */}
-          <a href="#about" className="relative rounded-full bg-gold px-4 py-2 text-sm font-semibold text-navy transition-all hover:bg-gold-light">
-            <span>Our Team</span>
-          </a>
-        </div>
-      </motion.div>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0, y: -24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -24 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className={cn("fixed inset-x-0 top-5 z-[5000] mx-auto flex max-w-fit px-2", className)}
+        >
+          <nav aria-label="Section navigation" className="liquid-glass flex items-center gap-1 rounded-full py-1.5 pl-4 pr-1.5">
+            <span className="mr-2 hidden items-center gap-2 border-r border-white/10 pr-4 sm:flex">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold/60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
+              </span>
+              <span className="font-display text-[10px] tracking-[0.25em] text-cream/70">NRT—01</span>
+            </span>
+            {navItems.map((n) => {
+              const on = active === n.link.slice(1);
+              return (
+                <a key={n.link} href={n.link} aria-current={on ? "true" : undefined}
+                  className={cn("relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-300", on ? "text-cream" : "text-muted hover:text-cream")}>
+                  {on && <motion.span layoutId="floating-nav-active" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="absolute inset-0 rounded-full bg-white/12 ring-1 ring-inset ring-gold/40" />}
+                  <span className="relative hidden sm:block">{n.name}</span>
+                  <span className="relative block sm:hidden">{n.icon ?? n.name.slice(0, 3)}</span>
+                </a>
+              );
+            })}
+            <a href="#about" className="ml-1 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-gold-light">Our Team</a>
+          </nav>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 };

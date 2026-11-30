@@ -1,7 +1,7 @@
-import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { BlurFade } from "@/components/ui/blur-fade";
-import { Section, SectionHeading, Eyebrow } from "./shared";
+import { HorizontalTimeline, type TimelineItem } from "@/components/ui/horizontal-timeline";
+import { SectionHeading, Eyebrow } from "./shared";
 
 const specs: { label: string; value: number | string; unit?: string }[] = [
   { label: "Project designation", value: "NRT—01" },
@@ -18,59 +18,62 @@ const dev = [
   ["03", "Testing & iteration", "Future evaluation of movement, stability, energy use and thermal behavior under controlled conditions.", "Planned"],
 ];
 
-function Glow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={`relative rounded-2xl glass p-7 ${className}`}>
-      <GlowingEffect spread={40} glow disabled={false} proximity={64} inactiveZone={0.01} borderWidth={2} />
-      <div className="relative">{children}</div>
-    </div>
-  );
-}
+const specItems: TimelineItem[] = specs.map((s, i) => ({
+  key: s.label,
+  filled: i === 3,
+  content: (
+    <>
+      <span className="font-display text-[11px] uppercase tracking-[0.25em] text-muted">{s.label}</span>
+      <div className="font-display mt-3 text-5xl font-bold leading-tight text-cream md:text-6xl">
+        {typeof s.value === "number" ? <NumberTicker value={s.value} /> : <span className={s.value.length > 9 ? "text-4xl md:text-5xl" : ""}>{s.value}</span>}
+        {s.unit && <small className="ml-1 text-xl font-medium text-gold">{s.unit}</small>}
+      </div>
+    </>
+  ),
+}));
+
+const devItems: TimelineItem[] = dev.map(([n, t, d, st]) => ({
+  key: n,
+  filled: st === "In development",
+  content: (
+    <>
+      <span className="font-display text-sm text-gold">{n}</span>
+      <h4 className="font-display mt-1 text-3xl font-semibold">{t}</h4>
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted md:text-base">{d}</p>
+      <span className={`font-display mt-5 flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] ${st === "In development" ? "text-gold" : "text-muted"}`}>
+        <span className={`h-px w-8 ${st === "In development" ? "bg-gold" : "bg-white/25"}`} />{st}
+      </span>
+    </>
+  ),
+}));
 
 export function Engineering() {
   return (
-    <Section id="engineering">
-      <SectionHeading eyebrow="03 / Engineering" title="Designed with" em="purpose." summary="The current dimensions define a starting envelope for CAD development. The design will evolve as components are modeled and evaluated." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {specs.map((s, i) => (
-          <BlurFade key={s.label} inView delay={i * 0.06}>
-            <Glow className="h-full">
-              <span className="font-display text-[11px] uppercase tracking-[0.25em] text-muted">{s.label}</span>
-              <div className="font-display mt-4 text-4xl font-bold text-cream">
-                {typeof s.value === "number" ? <NumberTicker value={s.value} /> : s.value}
-                {s.unit && <small className="ml-1 text-lg font-medium text-gold">{s.unit}</small>}
-              </div>
-            </Glow>
-          </BlurFade>
-        ))}
-      </div>
-      <p className="mt-4 text-xs text-muted">Preliminary concept parameters — subject to CAD refinement and engineering validation. These are not verified flight specifications.</p>
+    <section id="engineering" className="relative">
+      <HorizontalTimeline
+        items={specItems}
+        itemWidth="min(72vw, 21rem)"
+        header={<div className="pt-20 md:pt-24"><SectionHeading eyebrow="03 / Engineering" title="Designed with" em="purpose." summary="The current dimensions define a starting envelope for CAD development. The design will evolve as components are modeled and evaluated." /></div>}
+        footer={<p className="text-xs text-muted">Preliminary concept parameters — subject to CAD refinement and engineering validation. These are not verified flight specifications.</p>}
+      />
 
-      <BlurFade inView>
-        <div className="mt-16 rounded-3xl glass fluted p-8 md:p-14">
-          <Eyebrow className="mb-5">Design philosophy</Eyebrow>
-          <h3 className="font-display max-w-3xl text-3xl font-semibold leading-tight md:text-5xl">Make the environment part of the solution.</h3>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">
-            NightRoot investigates whether subsurface placement can complement conventional thermal-management approaches. The engineering challenge is to determine whether the mechanical system can deploy reliably and whether the resulting thermal benefit justifies its mass, energy and complexity.
-          </p>
-        </div>
-      </BlurFade>
-
-      <div id="development" className="mt-16">
-        <Eyebrow className="mb-6">Current development</Eyebrow>
-        <div className="grid gap-4 md:grid-cols-3">
-          {dev.map(([n, t, d, st], i) => (
-            <BlurFade key={n} inView delay={i * 0.1}>
-              <Glow className="h-full">
-                <span className="font-display text-sm text-gold">{n}</span>
-                <h4 className="font-display mt-2 text-xl font-semibold">{t}</h4>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{d}</p>
-                <span className={`font-display mt-5 inline-block rounded-full border px-3 py-1 text-[10px] tracking-[0.2em] uppercase ${st === "In development" ? "border-gold text-gold" : "border-white/20 text-muted"}`}>{st}</span>
-              </Glow>
-            </BlurFade>
-          ))}
-        </div>
+      {/* design philosophy — open typographic block, hairlines only */}
+      <div className="mx-auto w-full max-w-7xl px-6 py-12 md:px-10 md:py-16">
+        <BlurFade inView>
+          <div className="relative overflow-hidden border-y border-white/10 py-16 md:py-24">
+            <div className="pointer-events-none absolute -right-20 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(239,122,98,0.22),transparent_65%)] blur-2xl" />
+            <Eyebrow className="relative mb-5">Design philosophy</Eyebrow>
+            <h3 className="font-display relative max-w-4xl text-4xl font-semibold leading-[1.02] md:text-6xl">Make the environment part of the solution.</h3>
+            <p className="relative mt-8 max-w-3xl text-lg leading-relaxed text-muted">
+              NightRoot investigates whether subsurface placement can complement conventional thermal-management approaches. The engineering challenge is to determine whether the mechanical system can deploy reliably and whether the resulting thermal benefit justifies its mass, energy and complexity.
+            </p>
+          </div>
+        </BlurFade>
       </div>
-    </Section>
+
+      <div id="development">
+        <HorizontalTimeline items={devItems} itemWidth="min(78vw, 27rem)" header={<Eyebrow>Current development</Eyebrow>} />
+      </div>
+    </section>
   );
 }
