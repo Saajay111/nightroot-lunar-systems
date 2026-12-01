@@ -4,24 +4,26 @@ import { cn } from "@/lib/utils";
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn("font-display flex items-center gap-3 text-xs font-medium uppercase tracking-[0.28em] text-gold", className)}>
-      <span className="h-px w-10 bg-gold" /> {children}
+    <p className={cn("font-display flex items-center gap-3 text-xs font-medium uppercase tracking-[0.28em] text-lemon", className)}>
+      <span className="h-px w-10 bg-lemon" /> {children}
     </p>
   );
 }
 
-export function SectionHeading({ eyebrow, title, em, summary }: { eyebrow: string; title: ReactNode; em: string; summary?: string }) {
+/** tone="glacier" switches the text colours for light-blue backgrounds. */
+export function SectionHeading({ eyebrow, title, em, summary, tone = "navy" }: { eyebrow: string; title: ReactNode; em: string; summary?: string; tone?: "navy" | "glacier" }) {
+  const g = tone === "glacier";
   return (
     <div className="mb-14 grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-end">
       <BlurFade inView>
-        <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
+        <Eyebrow className={cn("mb-5", g && "text-navy [&>span]:bg-navy")}>{eyebrow}</Eyebrow>
         <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-          {title} <em className="font-medium not-italic text-gold">{em}</em>
+          {title} <em className="font-medium not-italic text-lemon">{em}</em>
         </h2>
       </BlurFade>
       {summary && (
         <BlurFade inView delay={0.15}>
-          <p className="max-w-md text-lg leading-relaxed text-muted">{summary}</p>
+          <p className={cn("max-w-md text-lg leading-relaxed", g ? "font-medium text-navy" : "text-muted")}>{summary}</p>
         </BlurFade>
       )}
     </div>

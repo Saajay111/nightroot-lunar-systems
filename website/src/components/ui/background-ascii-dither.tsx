@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * Full-bleed animated canvas: flowing noise rendered as a Bayer-dithered ASCII glyph
- * grid that brightens (and warms to coral) near the cursor.
+ * grid that brightens (and turns bright blue) near the cursor.
  *
  * Stand-in for 21st.dev "background-ascii-dither" by nikolas-sapa (install was blocked by
  * the free daily limit). Same file path, so it can be swapped for the original later.
@@ -21,9 +21,9 @@ const BAYER = [
 export function BackgroundAsciiDither({
   className,
   cell = 14,
-  baseColor = "169,177,204",
-  accentColor = "239,122,98",
-  baseAlpha = 0.34,
+  baseColor = "20,52,122",
+  accentColor = "20,110,255",
+  baseAlpha = 0.62,
 }: {
   className?: string
   cell?: number

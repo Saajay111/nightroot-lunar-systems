@@ -1,3 +1,4 @@
+import { FloatingPaths } from "@/components/ui/floating-paths";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { HorizontalTimeline, type TimelineItem } from "@/components/ui/horizontal-timeline";
@@ -26,7 +27,7 @@ const specItems: TimelineItem[] = specs.map((s, i) => ({
       <span className="font-display text-[11px] uppercase tracking-[0.25em] text-muted">{s.label}</span>
       <div className="font-display mt-3 text-5xl font-bold leading-tight text-cream md:text-6xl">
         {typeof s.value === "number" ? <NumberTicker value={s.value} /> : <span className={s.value.length > 9 ? "text-4xl md:text-5xl" : ""}>{s.value}</span>}
-        {s.unit && <small className="ml-1 text-xl font-medium text-gold">{s.unit}</small>}
+        {s.unit && <small className="ml-1 text-xl font-medium text-lemon">{s.unit}</small>}
       </div>
     </>
   ),
@@ -37,11 +38,11 @@ const devItems: TimelineItem[] = dev.map(([n, t, d, st]) => ({
   filled: st === "In development",
   content: (
     <>
-      <span className="font-display text-sm text-gold">{n}</span>
+      <span className="font-display text-sm text-lemon">{n}</span>
       <h4 className="font-display mt-1 text-3xl font-semibold">{t}</h4>
       <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted md:text-base">{d}</p>
-      <span className={`font-display mt-5 flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] ${st === "In development" ? "text-gold" : "text-muted"}`}>
-        <span className={`h-px w-8 ${st === "In development" ? "bg-gold" : "bg-white/25"}`} />{st}
+      <span className={`font-display mt-5 flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] ${st === "In development" ? "text-lemon" : "text-muted"}`}>
+        <span className={`h-px w-8 ${st === "In development" ? "bg-lemon" : "bg-white/25"}`} />{st}
       </span>
     </>
   ),
@@ -49,7 +50,8 @@ const devItems: TimelineItem[] = dev.map(([n, t, d, st]) => ({
 
 export function Engineering() {
   return (
-    <section id="engineering" className="relative">
+    <section id="engineering" className="on-white relative isolate">
+      <FloatingPaths position={1} />
       <HorizontalTimeline
         items={specItems}
         itemWidth="min(72vw, 21rem)"
@@ -61,7 +63,7 @@ export function Engineering() {
       <div className="mx-auto w-full max-w-7xl px-6 py-12 md:px-10 md:py-16">
         <BlurFade inView>
           <div className="relative overflow-hidden border-y border-white/10 py-16 md:py-24">
-            <div className="pointer-events-none absolute -right-20 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(239,122,98,0.22),transparent_65%)] blur-2xl" />
+            <div className="pointer-events-none absolute -right-20 top-1/2 h-[28rem] w-[28rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(98,167,234,0.22),transparent_65%)] blur-2xl" />
             <Eyebrow className="relative mb-5">Design philosophy</Eyebrow>
             <h3 className="font-display relative max-w-4xl text-4xl font-semibold leading-[1.02] md:text-6xl">Make the environment part of the solution.</h3>
             <p className="relative mt-8 max-w-3xl text-lg leading-relaxed text-muted">
@@ -71,7 +73,7 @@ export function Engineering() {
         </BlurFade>
       </div>
 
-      <div id="development">
+      <div id="development" className="pb-10">
         <HorizontalTimeline items={devItems} itemWidth="min(78vw, 27rem)" header={<Eyebrow>Current development</Eyebrow>} />
       </div>
     </section>

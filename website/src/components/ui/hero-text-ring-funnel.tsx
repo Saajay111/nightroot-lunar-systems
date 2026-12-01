@@ -18,8 +18,8 @@ export function HeroTextRingFunnel({
   taper = 0.8,
   letterScale = 0.14,
   speed = 0.1,
-  baseColor = "198,206,232",
-  accentColor = "239,122,98",
+  baseColor = "214,230,252",
+  accentColor = "98,167,234",
   intensity = 0.5,
 }: {
   className?: string

@@ -31,8 +31,8 @@ function Milestone({ item, width }: { item: TimelineItem; width: string }) {
         transition={{ type: "spring", stiffness: 380, damping: 18 }}
         className="absolute left-0 top-0 flex h-3.5 w-3.5 items-center justify-center"
       >
-        {item.filled && <span className="absolute h-3.5 w-3.5 animate-ping rounded-full bg-gold/40" />}
-        <span className={cn("h-3.5 w-3.5 rounded-full border", item.filled ? "border-gold bg-gold shadow-[0_0_14px_rgba(239,122,98,0.8)]" : "border-gold/60 bg-navy")} />
+        {item.filled && <span className="absolute h-3.5 w-3.5 animate-ping rounded-full bg-lemon/40" />}
+        <span className={cn("h-3.5 w-3.5 rounded-full border", item.filled ? "border-lemon bg-lemon shadow-[0_0_14px_rgba(242,234,30,0.8)]" : "border-lemon/60 bg-navy")} />
       </motion.span>
       {item.content}
     </motion.div>
@@ -77,13 +77,13 @@ export function HorizontalTimeline({
     <div ref={outer} style={pinned ? { height: `calc(100vh + ${dist}px)` } : undefined} className={cn("relative", className)}>
       <div className={cn(pinned ? "sticky top-0 flex h-screen flex-col justify-center gap-10 overflow-hidden" : "flex flex-col gap-10 py-6", reduce && "overflow-x-auto")}>
         {header && <div className="mx-auto w-full max-w-7xl px-6 md:px-10">{header}</div>}
-        <motion.div ref={track} style={pinned ? { x } : undefined} className={cn("relative flex w-max pr-24", padL)}>
+        <motion.div ref={track} style={pinned ? { x } : undefined} className={cn("relative flex w-max min-w-full pr-24", padL)}>
           <div className="absolute left-0 right-0 top-[7px] h-px bg-white/12" />
           {pinned ? (
-            <motion.div style={{ scaleX: fill }} className="absolute left-0 right-0 top-[7px] h-px origin-left bg-gradient-to-r from-gold via-gold to-gold-light shadow-[0_0_10px_rgba(239,122,98,0.7)]" />
+            <motion.div style={{ scaleX: fill }} className="absolute left-0 right-0 top-[7px] h-px origin-left bg-gradient-to-r from-lemon via-lemon to-lemon-light shadow-[0_0_10px_rgba(242,234,30,0.7)]" />
           ) : (
             <motion.div initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: "-10%" }} transition={{ duration: 1.6, ease: "easeOut" }}
-              className="absolute left-0 right-0 top-[7px] h-px origin-left bg-gradient-to-r from-gold via-gold to-gold-light shadow-[0_0_10px_rgba(239,122,98,0.7)]" />
+              className="absolute left-0 right-0 top-[7px] h-px origin-left bg-gradient-to-r from-lemon via-lemon to-lemon-light shadow-[0_0_10px_rgba(242,234,30,0.7)]" />
           )}
           {items.map((it) => <Milestone key={it.key} item={it} width={itemWidth} />)}
         </motion.div>

@@ -36,7 +36,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, eyebrow, 
           {eyebrow}
           <span
             className={
-              "flex flex-wrap justify-center p-5 text-2xl font-bold text-black/20 md:p-8 md:text-3xl lg:p-10 lg:text-4xl xl:text-5xl dark:text-white/20"
+              "flex flex-wrap justify-center p-5 text-2xl font-bold text-black/20 md:p-8 md:text-3xl lg:p-10 lg:text-4xl xl:text-5xl dark:text-white/75"
             }
           >
             {words.map((word, i) => {

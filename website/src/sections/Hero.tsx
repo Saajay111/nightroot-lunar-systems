@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties as _CSS, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
-import { SparklesCore } from "@/components/ui/sparkles";
+import { CloudShader } from "@/components/ui/cloud-shader";
 import { Marquee } from "@/components/ui/marquee";
 import { useActiveSection } from "@/lib/use-active-section";
 
@@ -8,27 +8,43 @@ const base = import.meta.env.BASE_URL;
 const FRAMES = 82;
 const SRC_W = 1600;
 const SRC_H = 900;
-const frameUrl = (i: number) => `${base}frames/f_${String(i + 1).padStart(3, "0")}.jpg`;
+const frameUrl = (i: number) => `${base}frames/f_${String(i + 1).padStart(3, "0")}.webp`;
 
 const ticker = ["Self-burrowing pod", "Dual counter-rotating augers", "Regolith as thermal shield", "30 cm target depth", "Solar surface station", "Tethered link", "Conrad Challenge · Innovation Stage"];
 const nav: [string, string][] = [["The Challenge", "#challenge"], ["NightRoot", "#nightroot"], ["Engineering", "#engineering"], ["Applications", "#applications"]];
 
-/** Callouts, positioned in source-frame coordinates (0–1) of the fully exploded frame. */
-const callouts: { label: string; fx: number; fy: number; side: "l" | "r"; at: number }[] = [
-  { label: "Cap & tether port", fx: 0.56, fy: 0.12, side: "r", at: 0.66 },
-  { label: "Drive motor", fx: 0.37, fy: 0.43, side: "l", at: 0.71 },
-  { label: "Shell panel", fx: 0.67, fy: 0.54, side: "r", at: 0.76 },
-  { label: "Inner canister", fx: 0.44, fy: 0.62, side: "l", at: 0.81 },
-  { label: "Auger", fx: 0.52, fy: 0.86, side: "r", at: 0.86 },
+/**
+ * Part notes, anchored in source-frame coordinates (0–1) of the fully exploded frame.
+ * Descriptions say what each part is intended to do; the concept has not been validated.
+ */
+type Part = { label: string; note: string; fx: number; fy: number; side: "l" | "r" };
+const parts: Part[] = [
+  { label: "Tether port", note: "Brass elbow that leads the cable up to the surface.", fx: 0.535, fy: 0.075, side: "r" },
+  { label: "Top cap", note: "Closes the pod and carries the top fittings.", fx: 0.445, fy: 0.17, side: "l" },
+  { label: "Upper ball bearing", note: "Intended to let the drive stack turn with less friction.", fx: 0.5, fy: 0.257, side: "r" },
+  { label: "Support plate", note: "Three-post mount that holds the drive in place.", fx: 0.44, fy: 0.31, side: "l" },
+  { label: "Drive gear", note: "Passes the motor's torque along the drive line.", fx: 0.525, fy: 0.4, side: "r" },
+  { label: "Gearmotor", note: "Geared electric motor that powers the burrowing.", fx: 0.45, fy: 0.45, side: "l" },
+  { label: "Motor leads", note: "Red and black wires that supply power.", fx: 0.385, fy: 0.49, side: "l" },
+  { label: "Seal ring", note: "O-ring intended to keep grit out of the canister.", fx: 0.545, fy: 0.525, side: "r" },
+  { label: "Shell panel", note: "Ribbed outer wall that faces the regolith.", fx: 0.66, fy: 0.6, side: "r" },
+  { label: "Inner canister", note: "Enclosure for the equipment being protected.", fx: 0.47, fy: 0.62, side: "l" },
+  { label: "Base ring", note: "Joins the shell to the drill end.", fx: 0.555, fy: 0.725, side: "r" },
+  { label: "Screws & nuts", note: "Small hardware that holds the assembly together.", fx: 0.355, fy: 0.745, side: "l" },
+  { label: "Auger", note: "Spiral drill intended to pull the pod into the soil.", fx: 0.52, fy: 0.865, side: "r" },
 ];
+/** Scroll positions: frames play, parts are annotated one by one, then the closing call to action. */
+const EXPLODE: [number, number] = [0.11, 0.64];
+const NOTES = { from: 0.65, to: 0.84, out: 0.93 };
+const frameT = (p: number) => Math.min(1, Math.max(0, (p - EXPLODE[0]) / (EXPLODE[1] - EXPLODE[0])));
 
-/** How a source frame is placed in a w×h viewport: always keeps the whole product visible (edges are faded by a mask). */
+/** How a source frame is placed in a w×h viewport: keeps the whole product visible. */
 function fit(w: number, h: number) {
   if (w / h >= 1) {
     const s = Math.max((h * 0.88) / SRC_H, (w * 0.8) / SRC_W);
     return { s, ox: (w - SRC_W * s) / 2, oy: h * 0.53 - (SRC_H * s) / 2 };
   }
-  const s = Math.max(w / (SRC_W * 0.55), (h * 0.7) / SRC_H);
+  const s = Math.max(w / (SRC_W * 0.5), (h * 0.4) / SRC_H);
   return { s, ox: (w - SRC_W * s) / 2, oy: h * 0.42 - (SRC_H * s) / 2 };
 }
 
@@ -87,7 +103,7 @@ export function Hero() {
   const draw = (progress: number) => {
     const c = canvas.current;
     if (!c) return;
-    const t = Math.min(1, Math.max(0, (progress - 0.14) / 0.76));
+    const t = frameT(progress);
     const idx = Math.min(FRAMES - 1, Math.max(0, Math.round(t * (FRAMES - 1))));
     const img = frames.current[idx] ?? frames.current[0];
     if (!img || !img.complete || !img.naturalWidth) return;
@@ -108,140 +124,140 @@ export function Hero() {
   useEffect(() => { lastDrawn.current = -1; draw(p.get()); }, [ready, w, h]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loaded >= 1) { lastDrawn.current = -1; draw(p.get()); } }, [loaded >= 1]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ---- window that expands, then the scene breaks apart ---- */
-  const gutter = mobile ? 10 : 20;
-  const startW = Math.min(mobile ? 230 : 320, w * 0.62);
-  const startH = mobile ? 320 : 420;
-  const width = useTransform(p, [0, 0.14], [startW, w - gutter * 2]);
-  const height = useTransform(p, [0, 0.14], [startH, h - gutter * 2]);
-  const sceneScale = useTransform(p, [0, 0.14], [Math.max(startW / w, startH / h), 1]);
-  const leftX = useTransform(p, [0, 0.12], [0, -w * 0.5]);
-  const rightX = useTransform(p, [0, 0.12], [0, w * 0.5]);
-  const titleOpacity = useTransform(p, [0, 0.09], [1, 0]);
-  const hint = useTransform(p, [0, 0.04], [1, 0]);
-  const glow = useTransform(p, [0.3, 0.9], [0.15, 1]);
-  const barScale = useTransform(p, [0, 1], [0, 1]);
-  const counter = useTransform(p, (v) => String(Math.round(Math.min(1, Math.max(0, (v - 0.14) / 0.76)) * (FRAMES - 1)) + 1).padStart(3, "0"));
-
+  /* ---- the product grows out of the headline, then breaks apart ---- */
   const { s: sc, ox, oy } = fit(w, h);
-  const fade = "linear-gradient(to right, transparent, black 12%, black 88%, transparent), linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)";
-  const edgeMask = { maskImage: fade, WebkitMaskImage: fade, maskComposite: "intersect", WebkitMaskComposite: "source-in" } as _CSS;
+  const originY = oy + 0.55 * SRC_H * sc; // centre of the assembled pod
+  const podScale = useTransform(p, [0, 0.18], [mobile ? 0.68 : 0.7, 1]);
+  // the camera "descends": the product sinks as it grows, and the sky grows and drifts down with it
+  const podY = useTransform(p, [0, 0.4, 0.62], [-h * 0.1, -h * 0.02, h * 0.008]);
+  const skyScale = useTransform(p, [0, 1], [1, 1.6]);
+  const skyY = useTransform(p, [0, 1], [0, h * 0.14]);
+  const leftX = useTransform(p, [0, 0.1], [0, -w * 0.6]);
+  const rightX = useTransform(p, [0, 0.1], [0, w * 0.6]);
+  const titleOpacity = useTransform(p, [0.03, 0.1], [1, 0]);
+  const scrim = useTransform(p, [0.08, 0.14], [0, 1]); // phones only: keeps captions readable over the product
+  const hint = useTransform(p, [0, 0.03], [1, 0]);
+  const notesOpacity = useTransform(p, [NOTES.out, NOTES.out + 0.025], [1, 0]);
+  const barScale = useTransform(p, [0, 1], [0, 1]);
+  const counter = useTransform(p, (v) => String(Math.round(frameT(v) * (FRAMES - 1)) + 1).padStart(3, "0"));
 
   return (
-    <section id="home" className="relative bg-navy">
-      <div ref={track} className="relative h-[700vh]">
+    <section id="home" className="relative bg-glacier text-navy">
+      <div ref={track} className="relative h-[950vh]">
         <div className="sticky top-0 h-screen w-full overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(70vw_60vh_at_75%_30%,rgba(239,122,98,0.30),transparent_70%),radial-gradient(60vw_60vh_at_15%_80%,rgba(86,110,200,0.28),transparent_70%)]" />
-          <SparklesCore id="hero-sparkles" background="transparent" minSize={0.4} maxSize={1.2} particleDensity={50} speed={1} particleColor="#f6b39f" className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
+          <motion.div style={{ scale: skyScale, y: skyY, transformOrigin: "50% 30%" }} className="absolute inset-0">
+            <CloudShader className="h-full" skyTopColor="#4a93e2" skyBottomColor="#8ec5f4" cloudColor="#ffffff" />
+          </motion.div>
 
           {/* header */}
           <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-5 md:px-10">
-            <a href="#home" className="font-display flex items-center gap-2 text-lg font-semibold" aria-label="CryoCore Lunar Systems home">
-              <span className="text-gold" aria-hidden>✦</span> CryoCore
+            <a href="#home" className="font-display flex items-center gap-2.5 text-lg font-bold" aria-label="CryoCore Lunar Systems home">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-[0_4px_14px_rgba(12,27,72,0.25)]"><img src={`${base}logos/mark.png`} alt="" className="h-9 w-9" /></span> CryoCore
             </a>
-            <nav className="liquid-glass hidden items-center gap-1 rounded-full p-1 text-sm md:flex" aria-label="Main navigation">
+            <nav className="hidden items-center gap-1 rounded-full bg-white/25 p-1 text-sm font-medium ring-1 ring-inset ring-white/50 backdrop-blur-md md:flex" aria-label="Main navigation">
               {nav.map(([n, l]) => {
                 const on = activeSection === l.slice(1);
                 return (
-                  <a key={l} href={l} aria-current={on ? "true" : undefined} className={`relative rounded-full px-4 py-1.5 transition-colors duration-300 ${on ? "text-cream" : "text-cream/75 hover:text-cream"}`}>
-                    {on && <motion.span layoutId="hero-nav-active" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="absolute inset-0 rounded-full bg-white/12 ring-1 ring-inset ring-gold/40" />}
+                  <a key={l} href={l} aria-current={on ? "true" : undefined} className={`relative rounded-full px-4 py-1.5 transition-colors duration-300 ${on ? "text-cream" : "text-navy hover:bg-white/30"}`}>
+                    {on && <motion.span layoutId="hero-nav-active" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="absolute inset-0 rounded-full bg-navy" />}
                     <span className="relative">{n}</span>
                   </a>
                 );
               })}
             </nav>
-            <a href="#about" className="glass rounded-full px-4 py-2 text-xs font-semibold text-cream">Our Team ↗</a>
+            <a href="#about" className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-lemon transition hover:bg-panel">Our Team ↗</a>
           </header>
 
-          {/* split title */}
-          <motion.div style={{ opacity: titleOpacity }} className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center font-display font-bold leading-[0.95] tracking-tight">
-            <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.3em] text-gold md:text-xs">Lunar systems · Innovation in progress</p>
-            <motion.span style={{ x: leftX }} className="block text-[13vw] md:text-[8vw]">THE NEXT</motion.span>
-            <span className="block" style={{ height: startH - 40 }} />
-            <motion.span style={{ x: rightX }} className="block bg-gradient-to-r from-gold-light to-gold bg-clip-text text-[13vw] text-transparent md:text-[8vw]">GOES BENEATH.</motion.span>
+          {/* poster headline, sitting behind the product */}
+          <motion.div style={{ opacity: titleOpacity }} className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center whitespace-nowrap text-center font-display font-bold leading-[0.9] tracking-tighter">
+            <motion.span style={{ x: leftX }} className="block text-[20vw] text-lemon [text-shadow:0_4px_28px_rgba(12,27,72,0.35)] md:text-[min(17vw,30vh)]">THE NEXT</motion.span>
+            <span className="block h-[17vh] md:h-[8vh]" />
+            <motion.span style={{ x: rightX }} className="block text-[12.4vw] text-navy md:text-[min(11.6vw,21vh)]">GOES BENEATH.</motion.span>
           </motion.div>
 
-          {/* expanding window holding the scrubbed canvas */}
-          <div className="absolute inset-0 z-20 grid place-items-center">
-            <motion.div style={{ width, height }} className="relative grid place-items-center overflow-hidden rounded-[28px] border border-white/20 bg-[#0d1530] shadow-[0_30px_120px_rgba(8,12,30,0.6)] md:rounded-[32px]">
-              <motion.div style={{ scale: sceneScale, width: w, height: h }} className="absolute left-1/2 top-1/2 -ml-[50vw] -mt-[50vh] origin-center" >
-                <canvas ref={canvas} style={edgeMask} className="h-full w-full" aria-label="Scroll-driven animation of the NightRoot pod breaking apart into its components" role="img" />
-              </motion.div>
-              {/* colour wash + fluted glass edges */}
-              <motion.div style={{ opacity: glow }} className="pointer-events-none absolute inset-0">
-                <div className="absolute inset-0 bg-[radial-gradient(55%_65%_at_80%_35%,rgba(239,122,98,0.40),transparent_70%),radial-gradient(50%_60%_at_10%_90%,rgba(86,110,200,0.30),transparent_70%)] mix-blend-screen" />
-                <div className="fluted absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,transparent_38%,black_95%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,transparent_38%,black_95%)]" />
-              </motion.div>
-            </motion.div>
-          </div>
+          <motion.p style={{ opacity: titleOpacity }} className="pointer-events-none absolute inset-x-0 top-[5.5rem] z-30 text-center font-display text-[10px] font-semibold uppercase tracking-[0.3em] md:text-xs">
+            Lunar systems · Innovation in progress
+          </motion.p>
 
-          {/* scrim so captions stay legible over the product */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-[42%] bg-gradient-to-t from-navy/90 via-navy/40 to-transparent" />
+          {/* the product itself: transparent frames drawn straight onto the page */}
+          <motion.div style={{ scale: podScale, y: podY, transformOrigin: `50% ${originY}px` }} className="pointer-events-none absolute inset-0 z-20">
+            <div aria-hidden className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(12,27,72,0.38),transparent)]"
+              style={{ left: ox + 0.5 * SRC_W * sc, top: oy + 0.955 * SRC_H * sc, width: 0.2 * SRC_W * sc, height: 0.05 * SRC_H * sc }} />
+            <canvas ref={canvas} className="relative h-full w-full" aria-label="Scroll-driven animation of the NightRoot pod breaking apart into its components" role="img" />
+          </motion.div>
 
           {/* chapter captions */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[60%]">
-            <Fade p={p} range={[0.13, 0.19, 0.3, 0.36]} className="bottom-10 left-6 max-w-xl md:bottom-16 md:left-14">
-              <p className="font-display mb-3 text-[11px] uppercase tracking-[0.3em] text-gold">01 / Assembled</p>
-              <h1 className="font-display text-[8.5vw] font-medium leading-[0.98] tracking-tight text-cream md:text-6xl">One compact pod.</h1>
-              <p className="mt-4 max-w-md text-sm text-cream/85 md:text-base">NightRoot (NRT-01) — a proposed self-burrowing lunar pod designed to explore how the Moon's own soil could help protect critical technology.</p>
+            <motion.div style={{ opacity: scrim }} className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-glacier via-glacier/60 to-transparent md:hidden" />
+            <Fade p={p} range={[0.1, 0.14, 0.23, 0.27]} className="bottom-10 left-6 max-w-md pr-6 md:bottom-16 md:left-14 md:pr-0">
+              <p className="font-display mb-3 text-[11px] font-semibold uppercase tracking-[0.3em]">01 / Assembled</p>
+              <h1 className="font-display text-[8.5vw] font-bold leading-[0.98] tracking-tight md:text-5xl">One compact pod.</h1>
+              <p className="mt-4 max-w-sm text-sm font-medium md:text-base">NightRoot (NRT-01) — a proposed self-burrowing lunar pod designed to explore how the Moon's own soil could help protect critical technology.</p>
             </Fade>
-            <Fade p={p} range={[0.37, 0.43, 0.56, 0.62]} className="bottom-10 left-6 max-w-xl md:bottom-16 md:left-14">
-              <p className="font-display mb-3 text-[11px] uppercase tracking-[0.3em] text-gold">02 / Coming apart</p>
-              <h2 className="font-display text-[8.5vw] font-medium leading-[0.98] tracking-tight text-cream md:text-6xl">A few essential parts.</h2>
-              <p className="mt-4 max-w-md text-sm text-cream/85 md:text-base">Keep scrolling — the shell opens up and every component separates.</p>
+            <Fade p={p} range={[0.29, 0.33, 0.43, 0.47]} className="bottom-10 left-6 max-w-md pr-6 md:bottom-16 md:left-14 md:pr-0">
+              <p className="font-display mb-3 text-[11px] font-semibold uppercase tracking-[0.3em]">02 / Coming apart</p>
+              <h2 className="font-display text-[8.5vw] font-bold leading-[0.98] tracking-tight md:text-5xl">A few essential parts.</h2>
+              <p className="mt-4 max-w-sm text-sm font-medium md:text-base">Keep scrolling — the shell opens up and every component separates.</p>
             </Fade>
-            <Fade p={p} range={[0.64, 0.7, 0.88, 0.93]} className="bottom-10 left-6 max-w-xl md:bottom-16 md:left-14">
-              <p className="font-display mb-3 text-[11px] uppercase tracking-[0.3em] text-gold">03 / Laid bare</p>
-              <h2 className="font-display text-[8.5vw] font-medium leading-[0.98] tracking-tight text-cream md:text-6xl">Every component, in view.</h2>
+            <Fade p={p} range={[0.49, 0.53, 0.61, 0.645]} className="bottom-10 left-6 max-w-sm md:bottom-16 md:left-14">
+              <p className="font-display mb-3 text-[11px] font-semibold uppercase tracking-[0.3em]">03 / Laid bare</p>
+              <h2 className="font-display text-[8.5vw] font-bold leading-[0.98] tracking-tight md:text-5xl">Every component, in view.</h2>
             </Fade>
-            <Fade p={p} range={[0.92, 0.96, 1.2, 1.3]} className="bottom-10 left-6 md:bottom-16 md:left-14">
-              <h2 className="font-display text-[8vw] font-medium leading-[1] tracking-tight text-cream md:text-5xl">Now see how it works.</h2>
+            <Fade p={p} range={[0.945, 0.975, 1.2, 1.3]} className="bottom-10 left-6 max-w-md md:bottom-16 md:left-14">
+              <h2 className="font-display text-[8vw] font-bold leading-[1] tracking-tight md:text-5xl">Now see how it works.</h2>
               <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-5">
-                <a href="#nightroot" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-navy transition hover:bg-gold-light">Discover NightRoot ↗</a>
-                <a href="#engineering" className="text-sm text-cream/90 hover:text-white">Explore the engineering ↗</a>
+                <a href="#nightroot" className="rounded-full bg-lemon px-6 py-3 text-sm font-bold text-navy transition hover:bg-lemon-light">Discover NightRoot ↗</a>
+                <a href="#engineering" className="text-sm font-semibold underline-offset-4 hover:underline">Explore the engineering ↗</a>
               </div>
             </Fade>
           </div>
 
-          {/* part callouts, mapped to the exploded frame */}
-          {!mobile && callouts.map((c) => (
-            <Callout key={c.label} p={p} c={c} x={ox + c.fx * SRC_W * sc} y={oy + c.fy * SRC_H * sc} />
-          ))}
+          {/* annotated exploded view */}
+          <motion.div style={{ y: podY, opacity: notesOpacity }} className="pointer-events-none absolute inset-0 z-30">
+            {mobile
+              ? <PartCarousel p={p} place={(c) => ({ x: ox + c.fx * SRC_W * sc, y: oy + c.fy * SRC_H * sc })} />
+              : (["l", "r"] as const).map((side) => {
+                  const column = parts.filter((c) => c.side === side);
+                  return column.map((c, row) => (
+                    <Callout key={c.label} p={p} c={c} at={noteStart(parts.indexOf(c))}
+                      x={ox + c.fx * SRC_W * sc} y={oy + c.fy * SRC_H * sc} w={w}
+                      labelY={104 + (row + 0.5) * ((h - 150) / column.length)} />
+                  ));
+                })}
+          </motion.div>
 
           {/* spec card + progress rail */}
-          <Fade p={p} range={[0.9, 0.95, 1.2, 1.3]} className="z-30 right-6 top-24 hidden w-72 md:right-14 md:block">
-            <div className="[text-shadow:0_2px_16px_rgba(20,27,52,0.9)]">
-              <p className="font-display border-b border-white/25 pb-2 text-[10px] uppercase tracking-[0.25em] text-cream/80">NRT—01 · concept envelope</p>
-              {[["Pod length", "280 mm"], ["Pod diameter", "80 mm"], ["Target depth", "300 mm"]].map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between border-b border-white/15 py-2.5 text-sm">
-                  <span className="text-cream/70">{k}</span><span className="font-display font-semibold text-cream">{v}</span>
-                </div>
-              ))}
-              <p className="font-display mt-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-gold"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Preliminary · not verified</p>
-            </div>
+          <Fade p={p} range={[0.945, 0.975, 1.2, 1.3]} className="z-30 right-6 top-24 hidden w-64 md:right-10 md:block">
+            <p className="font-display border-b-2 border-navy pb-2 text-[10px] font-semibold uppercase tracking-[0.25em]">NRT—01 · concept envelope</p>
+            {[["Pod length", "280 mm"], ["Pod diameter", "80 mm"], ["Target depth", "300 mm"]].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between border-b border-navy/30 py-2.5 text-sm font-medium">
+                <span>{k}</span><span className="font-display font-bold">{v}</span>
+              </div>
+            ))}
+            <p className="font-display mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em]"><span className="h-2 w-2 rounded-full bg-lemon ring-1 ring-navy" />Preliminary · not verified</p>
           </Fade>
 
-          <motion.p style={{ opacity: hint }} className="font-display absolute inset-x-0 bottom-8 z-30 text-center text-[11px] uppercase tracking-[0.3em] text-cream/70">
+          <motion.p style={{ opacity: hint }} className="font-display absolute inset-x-0 bottom-6 z-30 text-center text-[11px] font-semibold uppercase tracking-[0.3em]">
             Scroll to expand ↓
           </motion.p>
           <div className="pointer-events-none absolute bottom-5 right-6 z-30 hidden items-center gap-3 md:flex">
-            <span className="font-display text-[10px] tracking-[0.25em] text-cream/60">NRT—01 / FRAME <motion.span>{counter}</motion.span> / {FRAMES}</span>
-            <div className="h-px w-28 bg-white/15"><motion.div style={{ scaleX: barScale }} className="h-px origin-left bg-gold" /></div>
+            <span className="font-display text-[10px] font-semibold tracking-[0.25em] text-navy/80">NRT—01 / FRAME <motion.span>{counter}</motion.span> / {FRAMES}</span>
+            <div className="h-0.5 w-28 bg-navy/20"><motion.div style={{ scaleX: barScale }} className="h-0.5 origin-left bg-navy" /></div>
           </div>
 
           {!ready && (
-            <div className="absolute inset-x-0 bottom-3 z-50 text-center font-display text-[10px] tracking-[0.3em] text-cream/50">
+            <div className="absolute inset-x-0 bottom-1 z-50 text-center font-display text-[10px] tracking-[0.3em] text-navy/70">
               LOADING SEQUENCE {Math.round((loaded / FRAMES) * 100)}%
             </div>
           )}
         </div>
       </div>
 
-      <div className="relative border-y border-white/10 bg-navy-2/60 py-3">
+      <div className="relative border-y border-navy/10 bg-white py-3">
         <Marquee pauseOnHover className="[--duration:40s]">
           {ticker.map((t) => (
-            <span key={t} className="font-display flex items-center gap-4 px-4 text-xs uppercase tracking-[0.25em] text-muted">
-              <span className="text-gold">✦</span> {t}
+            <span key={t} className="font-display flex items-center gap-4 px-4 text-xs uppercase tracking-[0.25em] text-navy">
+              <span className="text-glacier">✦</span> {t}
             </span>
           ))}
         </Marquee>
@@ -250,26 +266,47 @@ export function Hero() {
   );
 }
 
-function Callout({ p, c, x, y }: { p: MotionValue<number>; c: (typeof callouts)[number]; x: number; y: number }) {
-  const opacity = useTransform(p, [c.at, c.at + 0.04], [0, 1]);
-  const grow = useTransform(p, [c.at, c.at + 0.05], [0, 1]);
-  const len = 70;
+const noteStart = (i: number) => NOTES.from + (i / parts.length) * (NOTES.to - NOTES.from);
+
+/** A note in the left or right margin with an elbow leader line to its part. */
+function Callout({ p, c, at, x, y, w, labelY }: { p: MotionValue<number>; c: Part; at: number; x: number; y: number; w: number; labelY: number }) {
+  const opacity = useTransform(p, [at, at + 0.018], [0, 1]);
+  const draw = useTransform(p, [at, at + 0.03], [0, 1]);
   const left = c.side === "l";
+  const width = Math.min(270, w * 0.22);
+  const margin = Math.max(20, w * 0.03);
+  const edge = left ? margin + width : w - margin - width; // where the line meets the note
+  const elbow = edge + (left ? 28 : -28);
   return (
-    <motion.div style={{ opacity, left: left ? x - len - 150 : x, top: y }} className="pointer-events-none absolute z-30 flex w-[calc(150px+70px)] -translate-y-1/2 items-center" aria-hidden>
-      {left ? (
-        <>
-          <span className="font-display w-[150px] text-right text-xs tracking-wide text-cream">{c.label}</span>
-          <motion.span style={{ scaleX: grow }} className="h-px w-[70px] origin-left bg-gold" />
-          <span className="-ml-[3px] h-1.5 w-1.5 rounded-full bg-gold" />
-        </>
-      ) : (
-        <>
-          <span className="-mr-[3px] h-1.5 w-1.5 rounded-full bg-gold" />
-          <motion.span style={{ scaleX: grow }} className="h-px w-[70px] origin-left bg-gold" />
-          <span className="font-display pl-2 text-xs tracking-wide text-cream">{c.label}</span>
-        </>
-      )}
+    <motion.div style={{ opacity }} className="absolute inset-0">
+      <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+        <motion.path d={`M${edge} ${labelY} H${elbow} L${x} ${y}`} fill="none" stroke="#0c1b48" strokeWidth={1.25} style={{ pathLength: draw }} />
+        <circle cx={x} cy={y} r={4.5} fill="#f2ea1e" stroke="#0c1b48" strokeWidth={1.5} />
+      </svg>
+      <div style={{ top: labelY, width, left: left ? margin : edge }}
+        className={`absolute -translate-y-1/2 rounded-xl bg-white px-3 py-1.5 shadow-[0_6px_20px_rgba(12,27,72,0.18)] ${left ? "text-right" : "text-left"}`}>
+        <p className="font-display text-[13px] font-bold leading-tight text-navy">{c.label}</p>
+        <p className="mt-0.5 text-[11px] font-medium leading-snug text-navy/75">{c.note}</p>
+      </div>
     </motion.div>
+  );
+}
+
+/** Phones have no margins to spare: one part at a time, named in a card under the product. */
+function PartCarousel({ p, place }: { p: MotionValue<number>; place: (c: Part) => { x: number; y: number } }) {
+  const index = (v: number) => (v < NOTES.from ? -1 : Math.min(parts.length - 1, Math.floor(((v - NOTES.from) / (NOTES.out - NOTES.from)) * parts.length)));
+  const [i, setI] = useState(() => index(p.get()));
+  useMotionValueEvent(p, "change", (v) => setI(index(v)));
+  if (i < 0) return null;
+  const c = parts[i], { x, y } = place(c);
+  return (
+    <>
+      <span aria-hidden className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-lemon" style={{ left: x, top: y }} />
+      <div className="absolute inset-x-4 bottom-10 rounded-2xl bg-white/90 px-4 py-3 shadow-[0_8px_28px_rgba(12,27,72,0.22)]">
+        <p className="font-display text-[10px] font-semibold tracking-[0.25em] text-navy/60">PART {i + 1} / {parts.length}</p>
+        <p className="font-display mt-1 text-lg font-bold text-navy">{c.label}</p>
+        <p className="mt-1 text-sm font-medium text-navy/80">{c.note}</p>
+      </div>
+    </>
   );
 }
