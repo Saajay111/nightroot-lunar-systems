@@ -11,7 +11,7 @@ import { About } from "@/sections/About";
 
 const navItems = [
   { name: "The Challenge", link: "#challenge" },
-  { name: "NightRoot", link: "#nightroot" },
+  { name: "CryoCore", link: "#cryocore" },
   { name: "Engineering", link: "#engineering" },
   { name: "Applications", link: "#applications" },
 ];

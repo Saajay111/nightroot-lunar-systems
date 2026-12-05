@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
  */
 export function HeroTextRingFunnel({
   className,
-  phrase = "EARTH DAYS OF NIGHT  |  A LONG PERIOD IN DARKNESS  |  NIGHTROOT  |  ",
+  phrase = "EARTH DAYS OF NIGHT  |  A LONG PERIOD IN DARKNESS  |  CRYOCORE  |  ",
   rings = 4,
   taper = 0.8,
   letterScale = 0.14,

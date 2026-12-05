@@ -1,5 +1,5 @@
 """
-NightRoot - parametric CAD for every printed part (CadQuery 2.x).
+CryoCore - parametric CAD for every printed part (CadQuery 2.x).
 All dimensions in mm. Change a number below and re-run to regenerate STEP + STL.
 
 Coordinate conventions

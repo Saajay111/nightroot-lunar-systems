@@ -1,11 +1,11 @@
-# NightRoot CAD — Rev C (checked against the real bought parts)
+# CryoCore CAD — Rev C (checked against the real bought parts)
 
 STEP files import into Onshape (Documents → Create → Import, or Insert → Import in a Part Studio).
 STL files go straight into your slicer. Every part was checked as a single valid solid with a
 watertight mesh, and the pod was virtually assembled with dummy hardware: **zero interference**
 between any parts, motor, shaft or bearing.
 
-`NightRoot_pod_assembly.step` is the whole pod stacked in place (with a dummy motor, shaft and 608), so you can
+`CryoCore_pod_assembly.step` is the whole pod stacked in place (with a dummy motor, shaft and 608), so you can
 section it in Onshape.
 
 ## Bought parts vs. the model (Rev C)
@@ -31,7 +31,7 @@ section it in Onshape.
 | 00_fit_test_holes | 608 bearing presses in snugly · motor shaft slides into the D-bore with no wobble · M3 screw passes both holes · nut drops into the hex trap and into the side slot, and the screw threads into it |
 | 00_fit_test_sliding_rings | The thin ring slides into the tube section without forcing or rattling |
 
-Tell me what's tight or loose. All fits are variables at the top of `nightroot.py`, so one change regenerates every part.
+Tell me what's tight or loose. All fits are variables at the top of `cryocore.py`, so one change regenerates every part.
 
 ## Parts, orientation, settings
 

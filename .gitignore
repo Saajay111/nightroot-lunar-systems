@@ -156,6 +156,6 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# NightRoot website build
+# CryoCore website build
 website/node_modules/
 website/dist/

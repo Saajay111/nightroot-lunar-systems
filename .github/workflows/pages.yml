@@ -1,4 +1,4 @@
-name: Deploy NightRoot website to GitHub Pages
+name: Deploy CryoCore website to GitHub Pages
 
 on:
   push:

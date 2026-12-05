@@ -41,7 +41,7 @@ export const FloatingNav = ({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lemon/60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-lemon" />
               </span>
-              <span className="font-display text-[10px] tracking-[0.25em] text-cream/70">NRT—01</span>
+              <span className="font-display text-[10px] tracking-[0.25em] text-cream/70">CC—01</span>
             </span>
             {navItems.map((n) => {
               const on = active === n.link.slice(1);

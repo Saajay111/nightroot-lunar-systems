@@ -16,7 +16,7 @@ export function Intro() {
           </div>
         }
       >
-        What if the answer was already underfoot? Instead of protecting every system only from the surface, NightRoot explores moving selected equipment beneath it.
+        What if the answer was already underfoot? Instead of protecting every system only from the surface, CryoCore explores moving selected equipment beneath it.
       </TextReveal>
     </section>
   );

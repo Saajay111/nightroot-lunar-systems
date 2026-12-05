@@ -1,9 +1,9 @@
-# NightRoot (NRT-01)
+# CryoCore (CC-01)
 
 **CryoCore Lunar Systems - Conrad Challenge Innovation Stage**
 
 ## Project Overview
-NightRoot is a proposed self-burrowing lunar pod designed to use lunar regolith as passive thermal protection for extended lunar surface missions.
+CryoCore is a proposed self-burrowing lunar pod designed to use lunar regolith as passive thermal protection for extended lunar surface missions.
 
 ## Proposed System
 - Compact cylindrical pod
@@ -34,4 +34,4 @@ These are preliminary design parameters and may change during CAD development an
 ## Project Status
 Conrad Challenge — Innovation Stage (Round 2).
 
-**Note:** NightRoot is a concept under development. Modeled predictions and preliminary design targets should not be interpreted as experimentally verified results.
+**Note:** CryoCore is a concept under development. Modeled predictions and preliminary design targets should not be interpreted as experimentally verified results.

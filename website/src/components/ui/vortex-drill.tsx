@@ -16,6 +16,81 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 export const depthAt = (p: number) => clamp(p / 0.96) // linear: never pauses while scrolling
 const TURNS = 16 // auger revolutions over the whole scroll
 
+type Rig = { x: number; ground: number; topY: number; half: number; deckY: number; rx: number; ry: number }
+
+function rigGeometry(x: number, ground: number, pw: number, tall: number, restY: number): Rig {
+  const rx = pw * 1.15
+  return { x, ground, topY: restY - tall * 0.09, half: pw * 0.82, deckY: ground - tall * 0.13, rx, ry: rx * 0.2 }
+}
+
+function strut(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, w: number, color: string) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+}
+
+function footpad(ctx: CanvasRenderingContext2D, x: number, y: number, u: number) {
+  ctx.fillStyle = "#c9d3ea"
+  ctx.beginPath(); ctx.ellipse(x, y, 9 * u, 2.8 * u, 0, 0, Math.PI * 2); ctx.fill()
+}
+
+/** Parts behind the pod: rear legs, rear half of the deck, guide rails, gantry, solar wings, antenna. */
+function drawRigBack(ctx: CanvasRenderingContext2D, r: Rig, u: number) {
+  const { x, ground, topY, half, deckY, rx, ry } = r
+  for (const s of [-1, 1]) {
+    strut(ctx, x + s * rx * 0.55, deckY - ry * 0.8, x + s * rx * 1.25, ground - 7 * u, 2.5 * u, "#52689f")
+    footpad(ctx, x + s * rx * 1.25, ground - 6 * u, u * 0.8)
+  }
+  ctx.strokeStyle = "#7e93c4"; ctx.lineWidth = 4 * u
+  ctx.beginPath(); ctx.ellipse(x, deckY, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke()
+
+  // twin guide rails with lattice bracing, outside the pod's fins
+  const bays = 5, step = (deckY - topY) / bays
+  for (const s of [-1, 1]) {
+    const rail = x + s * half, outer = rail + s * 8 * u
+    strut(ctx, rail, deckY, rail, topY, 3 * u, "#dfe6f5")
+    strut(ctx, outer, deckY, outer, topY, 1.5 * u, "#7e93c4")
+    for (let i = 0; i < bays; i++) strut(ctx, i % 2 ? outer : rail, topY + i * step, i % 2 ? rail : outer, topY + (i + 1) * step, u, "#7e93c4")
+
+    // solar wing on a short boom
+    const inner = outer + s * 12 * u, w = s * 46 * u, y = topY + step * 0.7, h = 26 * u
+    strut(ctx, outer, y + h * 0.5, inner, y + h * 0.5, 2 * u, "#c9d3ea")
+    ctx.beginPath(); ctx.moveTo(inner, y); ctx.lineTo(inner + w, y - 9 * u); ctx.lineTo(inner + w, y + h - 9 * u); ctx.lineTo(inner, y + h); ctx.closePath()
+    ctx.fillStyle = "#21408f"; ctx.fill()
+    ctx.strokeStyle = "#f2ea1e"; ctx.lineWidth = u; ctx.stroke()
+    for (let i = 1; i < 4; i++) {
+      const cx = inner + (w * i) / 4, cy = y - (9 * u * i) / 4
+      strut(ctx, cx, cy, cx, cy + h, 0.7 * u, "rgba(98,167,234,0.9)")
+    }
+    strut(ctx, inner, y + h / 2, inner + w, y + h / 2 - 9 * u, 0.7 * u, "rgba(98,167,234,0.9)")
+  }
+
+  // gantry beam, winch drum and antenna
+  strut(ctx, x - half - 8 * u, topY, x + half + 8 * u, topY, 5 * u, "#dfe6f5")
+  ctx.fillStyle = "#f2ea1e"
+  ctx.beginPath(); ctx.roundRect(x - 10 * u, topY - 5 * u, 20 * u, 11 * u, 3 * u); ctx.fill()
+  const ax = x + half * 0.7
+  strut(ctx, ax, topY, ax, topY - 13 * u, 1.5 * u, "#c9d3ea")
+  ctx.fillStyle = "#dfe6f5"
+  ctx.beginPath(); ctx.ellipse(ax + 3 * u, topY - 17 * u, 4 * u, 8 * u, 0.7, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = "#f2ea1e"
+  ctx.beginPath(); ctx.arc(ax + 8 * u, topY - 21 * u, 2 * u, 0, Math.PI * 2); ctx.fill()
+}
+
+/** Parts in front of the pod: front half of the deck collar and the front legs. */
+function drawRigFront(ctx: CanvasRenderingContext2D, r: Rig, u: number) {
+  const { x, ground, deckY, rx, ry } = r
+  ctx.lineCap = "butt"
+  ctx.strokeStyle = "#dfe6f5"; ctx.lineWidth = 7 * u
+  ctx.beginPath(); ctx.ellipse(x, deckY, rx, ry, 0, 0, Math.PI); ctx.stroke()
+  ctx.strokeStyle = "#f2ea1e"; ctx.lineWidth = 1.5 * u
+  ctx.beginPath(); ctx.ellipse(x, deckY + 3 * u, rx, ry, 0, 0, Math.PI); ctx.stroke()
+  for (const s of [-1, 1]) {
+    strut(ctx, x + s * rx, deckY, x + s * rx * 1.75, ground + 3 * u, 3.5 * u, "#dfe6f5")
+    strut(ctx, x + s * rx * 0.72, deckY + ry * 0.7, x + s * rx * 1.45, ground - u, 1.5 * u, "#7e93c4")
+    footpad(ctx, x + s * rx * 1.75, ground + 4 * u, u)
+  }
+}
+
 export function VortexDrill({ progress, className }: { progress: MotionValue<number>; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -30,7 +105,7 @@ export function VortexDrill({ progress, className }: { progress: MotionValue<num
     let pod: PodRenderer | null = null, gone = false
     // three.js is only downloaded once this section mounts
     import("./pod-renderer")
-      .then((m) => m.createPodRenderer(`${import.meta.env.BASE_URL}models/nightroot_pod.glb`))
+      .then((m) => m.createPodRenderer(`${import.meta.env.BASE_URL}models/cryocore_pod.glb`))
       .then((r) => { if (gone) return r.dispose(); pod = r; if (reduce) draw(1, 10) })
       .catch((err) => console.error("3D pod unavailable, keeping the simple drawing", err))
 
@@ -119,15 +194,12 @@ export function VortexDrill({ progress, className }: { progress: MotionValue<num
 
       pass(false) // back half of the vortex
 
-      // surface station + tether
-      const sx = Math.min(axisX + Rmax * 0.68, W - 48 * scale), u = scale
-      ctx.fillStyle = "#1a3172"; ctx.strokeStyle = "rgba(242,234,30,0.65)"; ctx.lineWidth = 1
-      ctx.fillRect(sx - 12 * u, surfaceY - 19 * u, 24 * u, 19 * u); ctx.strokeRect(sx - 12 * u, surfaceY - 19 * u, 24 * u, 19 * u)
-      ctx.fillStyle = "rgba(242,234,30,0.8)"
-      ctx.beginPath(); ctx.moveTo(sx + 14 * u, surfaceY - 17 * u); ctx.lineTo(sx + 38 * u, surfaceY - 17 * u); ctx.lineTo(sx + 31 * u, surfaceY - 7 * u); ctx.lineTo(sx + 10 * u, surfaceY - 7 * u); ctx.fill()
-      ctx.strokeStyle = "rgba(248,244,142,0.6)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2
-      ctx.beginPath(); ctx.moveTo(sx, surfaceY); ctx.quadraticCurveTo(sx - Rmax * 0.3, surfaceY + 50 * u + (podY - surfaceY) * 0.35, axisX + pw * 0.2, podY + tall * 0.05); ctx.stroke()
-      ctx.setLineDash([])
+      // surface station: the launch rig the pod deploys from, centred over the bore
+      const rig = rigGeometry(axisX, surfaceY, pw, tall, restY)
+      drawRigBack(ctx, rig, scale)
+      // tether pays out from the winch at the top of the rig down to the pod
+      ctx.strokeStyle = "rgba(248,244,142,0.85)"; ctx.lineWidth = 1.4
+      ctx.beginPath(); ctx.moveTo(axisX, rig.topY + 6 * scale); ctx.lineTo(axisX, podY + tall * 0.02); ctx.stroke()
 
       // "protect" rings around the pod
       if (rings > 0.02) {
@@ -155,6 +227,7 @@ export function VortexDrill({ progress, className }: { progress: MotionValue<num
         const imgH = tall / (pod.bottom - pod.top), imgW = imgH * pod.aspect
         const image = pod.render(spin, imgH, Math.min(window.devicePixelRatio || 1, 2))
         ctx.drawImage(image, axisX - imgW / 2, podY - pod.top * imgH, imgW, imgH)
+        drawRigFront(ctx, rig, scale)
         pass(true) // front half of the vortex passes over the pod
         return
       }
@@ -179,6 +252,7 @@ export function VortexDrill({ progress, className }: { progress: MotionValue<num
         ctx.beginPath(); ctx.moveTo(axisX - half, yy); ctx.lineTo(axisX + half, yy + 3 * (1 - f)); ctx.stroke()
       }
 
+      drawRigFront(ctx, rig, scale)
       pass(true) // front half of the vortex passes over the pod
     }
 

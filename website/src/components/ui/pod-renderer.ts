@@ -16,7 +16,7 @@ export type PodRenderer = {
   dispose: () => void
 }
 
-/** Renders the team's NightRoot CAD model offscreen so it can be composited into a 2D scene. */
+/** Renders the team's CryoCore CAD model offscreen so it can be composited into a 2D scene. */
 export async function createPodRenderer(url: string): Promise<PodRenderer> {
   const gltf = await new GLTFLoader().loadAsync(url)
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -37,7 +37,7 @@ export async function createPodRenderer(url: string): Promise<PodRenderer> {
   const model = gltf.scene
   model.getObjectByName("tether_cable")?.removeFromParent() // the schematic draws its own tether
   const auger = new THREE.Group()
-  const root = model.getObjectByName("NightRoot_pod") ?? model
+  const root = model.getObjectByName("CryoCore_pod") ?? model
   root.add(auger) // the model is Z-up inside this node, so the drill axis is local Z
   AUGER.forEach((name) => { const part = root.getObjectByName(name); if (part) auger.add(part) })
 

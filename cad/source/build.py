@@ -2,12 +2,12 @@ import sys, time, json
 import cadquery as cq
 import trimesh
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import nightroot as nr
+import cryocore as cc
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"); os.makedirs(OUT, exist_ok=True)
 only = sys.argv[1:]
 report = {}
-for name, fn in nr.PARTS.items():
+for name, fn in cc.PARTS.items():
     if only and not any(o in name for o in only):
         continue
     t = time.time()

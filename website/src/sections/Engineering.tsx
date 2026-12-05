@@ -5,7 +5,7 @@ import { HorizontalTimeline, type TimelineItem } from "@/components/ui/horizonta
 import { SectionHeading, Eyebrow } from "./shared";
 
 const specs: { label: string; value: number | string; unit?: string }[] = [
-  { label: "Project designation", value: "NRT—01" },
+  { label: "Project designation", value: "CC—01" },
   { label: "Concept pod length", value: 280, unit: "mm" },
   { label: "Concept pod diameter", value: 80, unit: "mm" },
   { label: "Target burial depth", value: 300, unit: "mm" },
@@ -67,7 +67,7 @@ export function Engineering() {
             <Eyebrow className="relative mb-5">Design philosophy</Eyebrow>
             <h3 className="font-display relative max-w-4xl text-4xl font-semibold leading-[1.02] md:text-6xl">Make the environment part of the solution.</h3>
             <p className="relative mt-8 max-w-3xl text-lg leading-relaxed text-muted">
-              NightRoot investigates whether subsurface placement can complement conventional thermal-management approaches. The engineering challenge is to determine whether the mechanical system can deploy reliably and whether the resulting thermal benefit justifies its mass, energy and complexity.
+              CryoCore investigates whether subsurface placement can complement conventional thermal-management approaches. The engineering challenge is to determine whether the mechanical system can deploy reliably and whether the resulting thermal benefit justifies its mass, energy and complexity.
             </p>
           </div>
         </BlurFade>

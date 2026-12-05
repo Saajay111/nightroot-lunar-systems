@@ -15,12 +15,11 @@ export function Applications() {
       <div className="border-t border-navy/30">
         {items.map((it, i) => (
           <motion.a key={it.title} href={it.link} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-8%" }} transition={{ duration: 0.6, delay: i * 0.08 }}
-            className="group relative grid items-baseline gap-3 border-b border-navy/30 py-8 md:grid-cols-[5rem_1.1fr_1fr_3rem] md:gap-8 md:py-10">
+            className="group relative grid items-baseline gap-3 border-b border-navy/30 py-8 md:grid-cols-[5rem_1.1fr_1fr] md:gap-8 md:py-10">
             <span className="absolute bottom-[-1px] left-0 h-0.5 w-0 bg-navy transition-all duration-700 group-hover:w-full" />
             <span className="font-display text-sm font-bold">0{i + 1}</span>
             <h3 className="font-display text-3xl font-bold text-navy transition-transform duration-500 group-hover:translate-x-2 md:text-4xl">{it.title}</h3>
             <p className="max-w-md font-medium leading-relaxed">{it.description}</p>
-            <span className="text-2xl text-navy transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 md:text-right">↗</span>
           </motion.a>
         ))}
       </div>

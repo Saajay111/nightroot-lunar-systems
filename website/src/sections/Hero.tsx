@@ -11,7 +11,7 @@ const SRC_H = 900;
 const frameUrl = (i: number) => `${base}frames/f_${String(i + 1).padStart(3, "0")}.webp`;
 
 const ticker = ["Self-burrowing pod", "Dual counter-rotating augers", "Regolith as thermal shield", "30 cm target depth", "Solar surface station", "Tethered link", "Conrad Challenge · Innovation Stage"];
-const nav: [string, string][] = [["The Challenge", "#challenge"], ["NightRoot", "#nightroot"], ["Engineering", "#engineering"], ["Applications", "#applications"]];
+const nav: [string, string][] = [["The Challenge", "#challenge"], ["CryoCore", "#cryocore"], ["Engineering", "#engineering"], ["Applications", "#applications"]];
 
 /**
  * Part notes, anchored in source-frame coordinates (0–1) of the fully exploded frame.
@@ -92,7 +92,7 @@ export function Hero() {
   const { w, h } = useViewport();
   const mobile = w < 768;
   const { frames, loaded } = useFrames();
-  const activeSection = useActiveSection(["challenge", "nightroot", "engineering", "applications"]);
+  const activeSection = useActiveSection(["challenge", "cryocore", "engineering", "applications"]);
   const ready = loaded >= FRAMES;
   const lastDrawn = useRef(-1);
 
@@ -152,7 +152,7 @@ export function Hero() {
           {/* header */}
           <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-5 md:px-10">
             <a href="#home" className="font-display flex items-center gap-2.5 text-lg font-bold" aria-label="CryoCore Lunar Systems home">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-[0_4px_14px_rgba(12,27,72,0.25)]"><img src={`${base}logos/mark.png`} alt="" className="h-9 w-9" /></span> CryoCore
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-[0_4px_14px_rgba(12,27,72,0.25)]"><img src={`${base}logos/mark.svg`} alt="" className="h-9 w-9" /></span> CryoCore
             </a>
             <nav className="hidden items-center gap-1 rounded-full bg-white/25 p-1 text-sm font-medium ring-1 ring-inset ring-white/50 backdrop-blur-md md:flex" aria-label="Main navigation">
               {nav.map(([n, l]) => {
@@ -183,7 +183,7 @@ export function Hero() {
           <motion.div style={{ scale: podScale, y: podY, transformOrigin: `50% ${originY}px` }} className="pointer-events-none absolute inset-0 z-20">
             <div aria-hidden className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(12,27,72,0.38),transparent)]"
               style={{ left: ox + 0.5 * SRC_W * sc, top: oy + 0.955 * SRC_H * sc, width: 0.2 * SRC_W * sc, height: 0.05 * SRC_H * sc }} />
-            <canvas ref={canvas} className="relative h-full w-full" aria-label="Scroll-driven animation of the NightRoot pod breaking apart into its components" role="img" />
+            <canvas ref={canvas} className="relative h-full w-full" aria-label="Scroll-driven animation of the CryoCore pod breaking apart into its components" role="img" />
           </motion.div>
 
           {/* chapter captions */}
@@ -192,7 +192,7 @@ export function Hero() {
             <Fade p={p} range={[0.1, 0.14, 0.23, 0.27]} className="bottom-10 left-6 max-w-md pr-6 md:bottom-16 md:left-14 md:pr-0">
               <p className="font-display mb-3 text-[11px] font-semibold uppercase tracking-[0.3em]">01 / Assembled</p>
               <h1 className="font-display text-[8.5vw] font-bold leading-[0.98] tracking-tight md:text-5xl">One compact pod.</h1>
-              <p className="mt-4 max-w-sm text-sm font-medium md:text-base">NightRoot (NRT-01) — a proposed self-burrowing lunar pod designed to explore how the Moon's own soil could help protect critical technology.</p>
+              <p className="mt-4 max-w-sm text-sm font-medium md:text-base">CryoCore (CC-01) — a proposed self-burrowing lunar pod designed to explore how the Moon's own soil could help protect critical technology.</p>
             </Fade>
             <Fade p={p} range={[0.29, 0.33, 0.43, 0.47]} className="bottom-10 left-6 max-w-md pr-6 md:bottom-16 md:left-14 md:pr-0">
               <p className="font-display mb-3 text-[11px] font-semibold uppercase tracking-[0.3em]">02 / Coming apart</p>
@@ -206,7 +206,7 @@ export function Hero() {
             <Fade p={p} range={[0.945, 0.975, 1.2, 1.3]} className="bottom-10 left-6 max-w-md md:bottom-16 md:left-14">
               <h2 className="font-display text-[8vw] font-bold leading-[1] tracking-tight md:text-5xl">Now see how it works.</h2>
               <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-5">
-                <a href="#nightroot" className="rounded-full bg-lemon px-6 py-3 text-sm font-bold text-navy transition hover:bg-lemon-light">Discover NightRoot ↗</a>
+                <a href="#cryocore" className="rounded-full bg-lemon px-6 py-3 text-sm font-bold text-navy transition hover:bg-lemon-light">Discover CryoCore ↗</a>
                 <a href="#engineering" className="text-sm font-semibold underline-offset-4 hover:underline">Explore the engineering ↗</a>
               </div>
             </Fade>
@@ -228,7 +228,7 @@ export function Hero() {
 
           {/* spec card + progress rail */}
           <Fade p={p} range={[0.945, 0.975, 1.2, 1.3]} className="z-30 right-6 top-24 hidden w-64 md:right-10 md:block">
-            <p className="font-display border-b-2 border-navy pb-2 text-[10px] font-semibold uppercase tracking-[0.25em]">NRT—01 · concept envelope</p>
+            <p className="font-display border-b-2 border-navy pb-2 text-[10px] font-semibold uppercase tracking-[0.25em]">CC—01 · concept envelope</p>
             {[["Pod length", "280 mm"], ["Pod diameter", "80 mm"], ["Target depth", "300 mm"]].map(([k, v]) => (
               <div key={k} className="flex items-baseline justify-between border-b border-navy/30 py-2.5 text-sm font-medium">
                 <span>{k}</span><span className="font-display font-bold">{v}</span>
@@ -241,7 +241,7 @@ export function Hero() {
             Scroll to expand ↓
           </motion.p>
           <div className="pointer-events-none absolute bottom-5 right-6 z-30 hidden items-center gap-3 md:flex">
-            <span className="font-display text-[10px] font-semibold tracking-[0.25em] text-navy/80">NRT—01 / FRAME <motion.span>{counter}</motion.span> / {FRAMES}</span>
+            <span className="font-display text-[10px] font-semibold tracking-[0.25em] text-navy/80">CC—01 / FRAME <motion.span>{counter}</motion.span> / {FRAMES}</span>
             <div className="h-0.5 w-28 bg-navy/20"><motion.div style={{ scaleX: barScale }} className="h-0.5 origin-left bg-navy" /></div>
           </div>
 

@@ -3,26 +3,15 @@ import { Moon, Thermometer, Weight } from "lucide-react";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { HeroTextRingFunnel } from "@/components/ui/hero-text-ring-funnel";
 import { Marquee } from "@/components/ui/marquee";
-import { HorizontalTimeline, type TimelineItem } from "@/components/ui/horizontal-timeline";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Section } from "./shared";
 
 const constraints = ["Mass", "Power", "Thermal range", "Reliability", "Integration", "Energy budget"];
 
-const narrative: TimelineItem[] = [
+const narrative = [
   { Icon: Thermometer, t: "Protecting sensitive systems", d: "Electronics, batteries and instruments must stay within allowable temperatures — and thermal protection adds mass, power demand and complexity.", href: "#engineering", cta: "Engineering" },
-  { Icon: Weight, t: "Making every kilogram count", d: "New protection strategies must be judged on performance and on mass, energy, reliability and integration.", href: "#nightroot", cta: "How NightRoot fits" },
-].map(({ Icon, t, d, href, cta }) => ({
-  key: t,
-  content: (
-    <>
-      <Icon className="mb-4 h-7 w-7 text-lemon" strokeWidth={1.3} />
-      <h3 className="font-display text-xl font-semibold text-cream md:text-2xl">{t}</h3>
-      <p className="mt-3 max-w-md leading-relaxed text-muted">{d}</p>
-      <a href={href} className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-lemon">{cta} <span className="transition-transform duration-300 group-hover:translate-x-1">→</span></a>
-    </>
-  ),
-}));
+  { Icon: Weight, t: "Making every kilogram count", d: "New protection strategies must be judged on performance and on mass, energy, reliability and integration.", href: "#cryocore", cta: "How CryoCore fits" },
+];
 
 export function Challenge() {
   return (
@@ -43,11 +32,27 @@ export function Challenge() {
           <span className="mb-3 flex items-center justify-center gap-3 text-lemon"><Moon className="h-4 w-4" strokeWidth={1.4} /><span className="h-px w-12 bg-lemon/60" /></span>
           <h3 className="font-display text-xl font-semibold text-cream md:text-2xl">A long period in darkness</h3>
           <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">A lunar night lasts roughly two Earth weeks at locations with a normal day-night cycle. Without sunlight, surface systems face a difficult power and thermal environment.</p>
-          <a href="#nightroot" className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-lemon">See the approach <span className="transition-transform duration-300 group-hover:translate-x-1">→</span></a>
+          <a href="#cryocore" className="group mt-5 inline-flex items-center gap-2 text-sm font-medium text-lemon">See the approach <span className="transition-transform duration-300 group-hover:translate-x-1">→</span></a>
         </BlurFade>
       </div>
 
-      <HorizontalTimeline items={narrative} itemWidth="min(78vw, 30rem)" className="pb-4" />
+      <div className="mx-auto grid w-full max-w-6xl gap-5 px-6 py-16 md:grid-cols-2 md:gap-6">
+        {narrative.map(({ Icon, t, d, href, cta }, i) => (
+          <BlurFade key={t} inView delay={i * 0.12} className="h-full">
+            <article className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.015] p-8 md:p-10">
+              <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lemon/70 to-transparent" />
+              <Icon aria-hidden className="pointer-events-none absolute -bottom-8 -right-6 h-48 w-48 text-white/[0.04]" strokeWidth={1} />
+              <div className="mb-10 flex items-center justify-between">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl border border-lemon/30 bg-lemon/10"><Icon className="h-7 w-7 text-lemon" strokeWidth={1.5} /></span>
+                <span className="font-display text-sm tracking-[0.3em] text-cream/40">0{i + 1}</span>
+              </div>
+              <h3 className="font-display text-2xl font-semibold text-cream md:text-3xl">{t}</h3>
+              <p className="mt-4 mb-8 leading-relaxed text-muted">{d}</p>
+              <a href={href} className="group relative mt-auto inline-flex items-center gap-2 self-start text-sm font-medium text-lemon">{cta} <span className="transition-transform duration-300 group-hover:translate-x-1">→</span></a>
+            </article>
+          </BlurFade>
+        ))}
+      </div>
 
       {/* edge-to-edge moving headline */}
       <div className="mt-16 w-full border-y border-white/10 py-5">

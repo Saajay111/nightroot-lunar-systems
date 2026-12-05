@@ -55,17 +55,17 @@ export function Innovation(): ReactNode {
   const bar = useTransform(p, [0, 1], [0, 1]);
 
   return (
-    <section id="nightroot" className="relative">
+    <section id="cryocore" className="relative">
       <WordHeroPage
-        prefix="NightRoot is designed to"
+        prefix="CryoCore is designed to"
         items={["deploy.", "burrow.", "shelter.", "connect.", "protect."]}
         outro={
           <div className="mx-auto w-full max-w-7xl px-6 py-24 md:px-10">
-            <SectionHeading eyebrow="02 / The innovation" title="Meet" em="NightRoot." summary="A compact subsurface pod concept that combines a proposed burrowing assembly with a surface support station." />
+            <SectionHeading eyebrow="02 / The innovation" title="Meet" em="CryoCore." summary="A compact subsurface pod concept that combines a proposed burrowing assembly with a surface support station." />
             <BlurFade inView>
               <h3 className="font-display mb-3 max-w-2xl text-2xl font-semibold md:text-3xl">Move critical technology below the surface.</h3>
               <p className="max-w-2xl text-muted">
-                NightRoot is designed around a proposed dual counter-rotating auger arrangement intended to help position a compact pod within lunar regolith. The surrounding soil would then act as an additional passive thermal barrier.
+                CryoCore is designed around a proposed dual counter-rotating auger arrangement intended to help position a compact pod within lunar regolith. The surrounding soil would then act as an additional passive thermal barrier.
               </p>
             </BlurFade>
           </div>
