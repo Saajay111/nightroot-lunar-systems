@@ -54,7 +54,7 @@ export const FloatingNav = ({
                 </a>
               );
             })}
-            <a href="#about" className="ml-1 rounded-full bg-lemon px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-lemon-light">Our Team</a>
+            <a href="#team" className="ml-1 rounded-full bg-lemon px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-lemon-light">Our Team</a>
           </nav>
         </motion.div>
       )}

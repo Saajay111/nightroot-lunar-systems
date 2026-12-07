@@ -1,38 +1,19 @@
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
-import { Marquee } from "@/components/ui/marquee";
 import { LightSpeed } from "@/components/ui/light-speed";
 import { FloatingPaths } from "@/components/ui/floating-paths";
-import { BlurFade } from "@/components/ui/blur-fade";
-import { Section, Eyebrow } from "./shared";
-
-const disciplines = ["Engineering design", "Technical research", "Prototyping", "Business thinking", "CAD development", "Testing & iteration"];
+import { Eyebrow } from "./shared";
+import { Vision } from "./Vision";
+import { Team } from "./Team";
 
 export function About() {
   return (
     <>
       <div className="on-white relative isolate pb-px">
         <FloatingPaths position={-1} />
-      <Section id="about" className="pb-10">
-        <BlurFade inView>
-          <Eyebrow className="mb-5">05 / About CryoCore</Eyebrow>
-          <h2 className="font-display text-4xl font-bold leading-[1.05] md:text-6xl">Engineering for <em className="font-medium not-italic text-lemon">what comes next.</em></h2>
-          <p className="mt-8 max-w-3xl text-lg leading-relaxed text-muted">
-            CryoCore Lunar Systems is a student-led team developing CryoCore (CC-01) for the Conrad Challenge. Our work brings together engineering design, technical research, prototyping and business thinking to explore a new approach to lunar surface resilience.
-          </p>
-          <p className="font-display mt-8 max-w-3xl border-l-2 border-lemon pl-5 text-sm uppercase tracking-[0.15em] text-cream/90">
-            Our mission <span className="mt-1 block normal-case tracking-normal text-muted">Investigate practical technologies that could help make extended lunar exploration more resilient.</span>
-          </p>
-        </BlurFade>
-      </Section>
+      <Vision />
+      </div>
 
-      <div className="border-y border-white/10 py-4">
-        <Marquee reverse className="[--duration:35s]">
-          {disciplines.map((d) => (
-            <span key={d} className="font-display px-6 text-2xl font-semibold text-cream/25 md:text-4xl">{d} <span className="text-lemon/60">✦</span></span>
-          ))}
-        </Marquee>
-      </div>
-      </div>
+      <Team />
 
       <section id="contact" className="relative overflow-hidden px-6 py-32 text-center">
         <LightSpeed className="opacity-90" />

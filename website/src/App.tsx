@@ -3,7 +3,6 @@ import { FloatingNav } from "@/components/ui/floating-navbar";
 import { Opening } from "@/sections/Opening";
 import { Hero } from "@/sections/Hero";
 import { Intro } from "@/sections/Intro";
-import { Challenge } from "@/sections/Challenge";
 import { Innovation } from "@/sections/Innovation";
 import { Engineering } from "@/sections/Engineering";
 import { Applications } from "@/sections/Applications";
@@ -28,7 +27,6 @@ export default function App() {
       <main id="main">
         <Hero />
         <Intro />
-        <Challenge />
         <Innovation />
         <Engineering />
         <Applications />

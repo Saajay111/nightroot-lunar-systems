@@ -165,7 +165,7 @@ export function Hero() {
                 );
               })}
             </nav>
-            <a href="#about" className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-lemon transition hover:bg-panel">Our Team ↗</a>
+            <a href="#team" className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-lemon transition hover:bg-panel">Our Team ↗</a>
           </header>
 
           {/* poster headline, sitting behind the product */}

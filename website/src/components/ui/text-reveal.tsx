@@ -14,9 +14,13 @@ export interface TextRevealProps extends ComponentPropsWithoutRef<"div"> {
   eyebrow?: ReactNode
   /** Full-stage backdrop (e.g. an animated canvas), rendered behind the text. */
   backdrop?: ReactNode
+  /** Rendered centered below the text, inside the sticky stage. */
+  footer?: ReactNode
+  /** Overrides the default (large) text size classes. */
+  textClassName?: string
 }
 
-export const TextReveal: FC<TextRevealProps> = ({ children, className, eyebrow, backdrop }) => {
+export const TextReveal: FC<TextRevealProps> = ({ children, className, eyebrow, backdrop, footer, textClassName }) => {
   const sectionRef = useRef<HTMLDivElement | null>(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -35,9 +39,10 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, eyebrow, 
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 text-center">
           {eyebrow}
           <span
-            className={
-              "flex flex-wrap justify-center p-5 text-2xl font-bold text-black/20 md:p-8 md:text-3xl lg:p-10 lg:text-4xl xl:text-5xl dark:text-white/75"
-            }
+            className={cn(
+              "flex flex-wrap justify-center p-5 text-2xl font-bold text-black/20 md:p-8 md:text-3xl lg:p-10 lg:text-4xl xl:text-5xl dark:text-white/75",
+              textClassName
+            )}
           >
             {words.map((word, i) => {
               const start = i / words.length
@@ -49,6 +54,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, eyebrow, 
               )
             })}
           </span>
+          {footer}
         </div>
       </div>
     </div>
